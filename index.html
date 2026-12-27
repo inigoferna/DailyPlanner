@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Organizador de días – Exámenes</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-2: rgba(120, 120, 128, 0.12);
+      --border: rgba(60, 60, 67, 0.12);
+      --text: #1c1c1e;
+      --text-muted: #8e8e93;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --success: #34c759;
+      --success-soft: rgba(52, 199, 89, 0.14);
+      --danger: #ff3b30;
+      --danger-soft: rgba(255, 59, 48, 0.12);
+      --warn: #ff9500;
+      --warn-soft: rgba(255, 149, 0, 0.14);
+      --radius: 20px;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.09);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, sans-serif;
+    }
+
+    /* =========================================
+   MODO OSCURO (activado por data-theme="dark")
+   ========================================= */
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --surface: #1c1c1e;
+      --surface-2: rgba(120, 120, 128, 0.24);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #ffffff;
+      --text-muted: #8e8e93;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.2);
+      --success: #30d158;
+      --success-soft: rgba(48, 209, 88, 0.18);
+      --danger: #ff453a;
+      --danger-soft: rgba(255, 69, 58, 0.18);
+      --warn: #ff9f0a;
+      --warn-soft: rgba(255, 159, 10, 0.18);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.4);
+      --shadow-float: 0 10px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    :root[data-theme="dark"] header,
+    :root[data-theme="dark"] nav.bottom-nav {
+      background: rgba(28, 28, 30, 0.8);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    :root[data-theme="dark"] .modal-sheet {
+      background: rgba(28, 28, 30, 0.95);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    :root[data-theme="dark"] .block-card {
+      background: rgba(44, 44, 46, 0.72);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    :root[data-theme="dark"] .block-card.exam-block,
+    :root[data-theme="dark"] .banner.exam-day {
+      background: rgba(255, 69, 58, 0.14);
+    }
+
+    :root[data-theme="dark"] .banner.eve-day {
+      background: rgba(255, 159, 10, 0.14);
+    }
+
+    :root[data-theme="dark"] .task-card.done {
+      background: rgba(28, 28, 30, 0.55);
+    }
+
+    :root[data-theme="dark"] .task-card.skipped {
+      background: rgba(255, 69, 58, 0.12);
+    }
+
+    :root[data-theme="dark"] .check-item {
+      background: rgba(44, 44, 46, 0.9);
+    }
+
+    /* =========================================
+   OPCIONES POR DEFECTO (SWITCH iOS + BOTÓN ROJO)
+   ========================================= */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .setting-row-label {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Slider estilo iOS */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: rgba(120, 120, 128, 0.28);
+      border-radius: 999px;
+      transition: background 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .ios-slider::before {
+      content: "";
+      position: absolute;
+      height: 27px;
+      width: 27px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .ios-switch input:checked+.ios-slider {
+      background: var(--success);
+    }
+
+    .ios-switch input:checked+.ios-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Botón rojo de reinicio total */
+    .btn-danger-full {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      font-family: var(--font);
+      font-weight: 600;
+      padding: 13px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 0.92rem;
+      margin-top: 8px;
+      box-shadow: 0 6px 16px rgba(255, 59, 48, 0.28);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-danger-full:active {
+      transform: scale(0.97);
+      opacity: 0.9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 112px;
+      max-width: 720px;
+      margin: 0 auto;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.012em;
+    }
+
+    /* Cabecera flotante estilo Apple */
+    header {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      margin: 10px 12px 6px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 24px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+      letter-spacing: -0.025em;
+    }
+
+    .brand span.tag {
+      font-size: 0.68rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .countdown-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--warn-soft);
+      color: #c96f00;
+      padding: 5px 11px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .prog-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 8px 11px;
+    }
+
+    .prog-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .prog-label strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .prog-bar {
+      height: 7px;
+      background: rgba(120, 120, 128, 0.16);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .prog-fill.green {
+      background: var(--success);
+    }
+
+    /* Navegador de días */
+    .day-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      border: none;
+      color: var(--accent);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.92);
+      background: var(--surface-2);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .day-title-box {
+      text-align: center;
+      flex: 1;
+    }
+
+    .day-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .day-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-top: 3px;
+    }
+
+    .btn-today {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-today:active {
+      transform: scale(0.94);
+      opacity: 0.8;
+    }
+
+    /* Mini-mapa estilo Calendario iOS */
+    .minimap-toggle-bar {
+      padding: 0 18px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .minimap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      padding: 12px;
+      margin: 0 12px 14px;
+      background: var(--surface);
+      border-radius: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mm-head {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding-bottom: 4px;
+    }
+
+    .mm-cell {
+      background: rgba(120, 120, 128, 0.06);
+      border: none;
+      border-radius: 14px;
+      padding: 6px 2px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      min-height: 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .mm-cell:active {
+      transform: scale(0.93);
+    }
+
+    .mm-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .mm-cell.active {
+      background: var(--accent);
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.35);
+    }
+
+    .mm-cell.active .mm-num,
+    .mm-cell.active .mm-load {
+      color: #ffffff;
+    }
+
+    .mm-cell.today:not(.active) {
+      background: var(--accent-soft);
+    }
+
+    .mm-cell.today:not(.active) .mm-num {
+      color: var(--accent);
+    }
+
+    .mm-cell.exam:not(.active) {
+      background: var(--danger-soft);
+    }
+
+    .mm-cell.exam:not(.active) .mm-num {
+      color: var(--danger);
+    }
+
+    .mm-cell.holiday:not(.active) {
+      border: 1.5px dashed rgba(60, 60, 67, 0.25);
+    }
+
+    .mm-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mm-dots {
+      display: flex;
+      gap: 2.5px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mm-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .mm-load {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Contenedor principal */
+    main {
+      padding: 0 12px;
+    }
+
+    /* Banners flotantes */
+    .banner {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .banner.exam-day {
+      background: linear-gradient(135deg, #fff5f5, #fff8eb);
+      border: 1px solid rgba(255, 59, 48, 0.22);
+    }
+
+    .banner.eve-day {
+      background: #fff9eb;
+      border: 1px solid rgba(255, 149, 0, 0.25);
+    }
+
+    .banner h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .banner p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Checklist dentro de Día de Examen */
+    .checklist {
+      margin-top: 10px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      padding: 9px 12px;
+      border-radius: 13px;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    .check-item input {
+      accent-color: var(--success);
+      width: 18px;
+      height: 18px;
+    }
+
+    .check-item.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Huecos libres */
+    .free-slots-box {
+      background: var(--surface);
+      border: none;
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 9px;
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slot-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .slot-chip {
+      font-size: 0.75rem;
+      background: var(--success-soft);
+      color: #1f8a3c;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    /* Agenda y Tarjetas */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .block-card {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(60, 60, 67, 0.08);
+      border-left: 5px solid #c7c7cc;
+      border-radius: 18px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .block-card.exam-block {
+      border-left-color: var(--danger);
+      background: #fff2f1;
+      border-color: rgba(255, 59, 48, 0.2);
+    }
+
+    .block-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .block-info {
+      flex: 1;
+    }
+
+    .block-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .block-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Tarjeta de Tarea */
+    .task-card {
+      background: var(--surface);
+      border: none;
+      border-left: 5px solid var(--accent);
+      border-radius: 20px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .task-card.done {
+      opacity: 0.62;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: none;
+    }
+
+    .task-card.done .task-desc {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-card.skipped {
+      background: #fff5f5;
+      box-shadow: 0 2px 10px rgba(255, 59, 48, 0.08);
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .subj-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      color: #fff;
+    }
+
+    .type-badge {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .time-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: auto;
+    }
+
+    .overlap-warn {
+      font-size: 0.72rem;
+      color: #c96f00;
+      background: var(--warn-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    .task-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .task-check {
+      width: 23px;
+      height: 23px;
+      margin-top: 1px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-desc {
+      font-size: 0.93rem;
+      font-weight: 500;
+      flex: 1;
+      color: var(--text);
+    }
+
+    .task-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(60, 60, 67, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.94);
+      opacity: 0.75;
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .mini-btn.active-skipped {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Estado vacío */
+    .empty-box {
+      text-align: center;
+      padding: 30px 18px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Vistas de Asignaturas y Datos */
+    .card {
+      background: var(--surface);
+      border: none;
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subj-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .level-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .level-pill.lvl-3 {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .level-pill.lvl-2 {
+      background: var(--warn-soft);
+      color: #c96f00;
+    }
+
+    .level-pill.lvl-0 {
+      background: var(--success-soft);
+      color: #1f8a3c;
+    }
+
+    .subj-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 7px;
+    }
+
+    /* Barra de navegación flotante estilo iOS 18 / 26 */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px;
+      z-index: 40;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.93);
+    }
+
+    .tab-btn span.ico {
+      font-size: 1.12rem;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      background: rgba(0, 122, 255, 0.1);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: 3px;
+      right: 22%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.62rem;
+      padding: 1px 5px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    /* Modales flotantes tipo iOS Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 14px 18px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      animation: sheetPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-sheet::before {
+      content: "";
+      display: block;
+      width: 38px;
+      height: 4px;
+      background: rgba(60, 60, 67, 0.22);
+      border-radius: 99px;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes sheetPop {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      margin-bottom: 11px;
+      outline: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      min-height: 170px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.28);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+      opacity: 0.8;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* Notificación flotante tipo Dynamic Island */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(28, 28, 30, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Selector de mes estilo Apple */
+    .month-switch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 4px auto 12px;
+      transform: translateX(-185px);
+      padding: 5px 8px;
+      width: fit-content;
+      background: var(--surface);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .month-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 130px;
+      text-align: center;
+      letter-spacing: -0.015em;
+    }
+
+    .day-title::first-letter,
+    .month-label::first-letter {
+      text-transform: uppercase;
+    }
+
+    .month-switch button {
+      background: var(--surface-2);
+      border: none;
+      color: var(--accent);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .month-switch button:hover {
+      background: var(--accent-soft);
+    }
+
+    .month-switch button:active {
+      transform: scale(0.9);
+    }
+
+    /* Vista integrada de Tests y Simulacros (sin marco de ventana) */
+    #view-tests {
+      display: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    #testsFrame {
+      width: 100%;
+      height: calc(100vh - 96px);
+      min-height: 600px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      display: block;
+    }
+
+    /* =========================================
+   MODO EDICIÓN DE ASIGNATURAS (ESTILO iOS)
+   ========================================= */
+    .subjects-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .edit-mode-btn {
+      background: var(--surface-2);
+      color: var(--accent);
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    }
+
+    .edit-mode-btn:active {
+      transform: scale(0.95);
+    }
+
+    .edit-mode-btn.done {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+    }
+
+    .subj-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 11px;
+      transition: gap 0.24s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .subj-edit-row.editing {
+      gap: 12px;
+    }
+
+    .subj-del-btn {
+      width: 0;
+      height: 26px;
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.4);
+      overflow: hidden;
+      flex-shrink: 0;
+      pointer-events: none;
+      transition: width 0.24s cubic-bezier(0.25, 0.8, 0.25, 1),
+        min-width 0.24s cubic-bezier(0.25, 0.8, 0.25, 1),
+        opacity 0.2s ease,
+        transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .subj-edit-row.editing .subj-del-btn {
+      width: 26px;
+      min-width: 26px;
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .subj-del-btn:active {
+      transform: scale(0.88);
+    }
+
+    .subj-edit-row .card {
+      flex: 1;
+      margin-bottom: 0;
+      transition: transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .add-subj-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: rgba(0, 122, 255, 0.06);
+      border: 1.5px dashed rgba(0, 122, 255, 0.35);
+      color: var(--accent);
+      font-family: var(--font);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 15px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+
+    .add-subj-card:active {
+      transform: scale(0.98);
+      background: var(--accent-soft);
+    }
+
+    .level-select {
+      width: auto;
+      display: inline-block;
+      padding: 2px 8px;
+      margin: 0 0 0 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 99px;
+      border: 1.5px solid var(--accent);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .level-select.lvl-3 {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .level-select.lvl-2 {
+      background: var(--warn-soft);
+      color: #c96f00;
+      border-color: #c96f00;
+    }
+
+    .level-select.lvl-1 {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-color: var(--text-muted);
+    }
+
+    .level-select.lvl-0 {
+      background: var(--success-soft);
+      color: #1f8a3c;
+      border-color: #1f8a3c;
+    }
+
+    /* Desplegables estilo iOS para Ajustes */
+    details.settings-group {
+      background: var(--surface);
+      border-radius: var(--radius);
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    details.settings-group>summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.15s ease;
+    }
+
+    details.settings-group>summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.settings-group>summary:active {
+      background: var(--surface-2);
+    }
+
+    details.settings-group>summary::after {
+      content: "›";
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1;
+      transition: transform 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    details.settings-group[open]>summary::after {
+      transform: rotate(90deg);
+    }
+
+    .settings-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid rgba(60, 60, 67, 0.08);
+      padding-top: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="top-row">
+      <div class="brand">📅 Organizador de días</div>
+      <div class="countdown-pill" id="nextExamPill">Calculando...</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="prog-box">
+        <div class="prog-label"><span>Progreso del día</span><strong id="dayProgText">0%</strong></div>
+        <div class="prog-bar">
+          <div class="prog-fill green" id="dayProgBar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="prog-box">
+        <div class="prog-label"><span>Periodo total</span><strong id="totalProgText">0%</strong></div>
+        <div class="prog-bar">
+          <div class="prog-fill" id="totalProgBar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW: DAY -->
+  <div id="view-day">
+    <div class="day-nav">
+      <button class="nav-btn" id="prevDayBtn" aria-label="Día anterior">‹</button>
+      <div class="day-title-box">
+        <div class="day-title" id="currentDateTitle">Hoy</div>
+        <div class="day-sub">
+          <span id="dayMetaLabel">Día de estudio</span>
+          <button class="btn-today" id="goTodayBtn">Hoy</button>
+        </div>
+      </div>
+      <button class="nav-btn" id="nextDayBtn" aria-label="Día siguiente">›</button>
+    </div>
+
+    <div class="minimap-toggle-bar">
+      <div class="month-switch">
+        <button id="prevMonthBtn" aria-label="Mes anterior">‹</button>
+        <span class="month-label" id="minimapMonthLabel">Diciembre 2026</span>
+        <button id="nextMonthBtn" aria-label="Mes siguiente">›</button>
+      </div>
+      <button class="mini-btn" id="toggleMinimapBtn">Ocultar mapa</button>
+    </div>
+    <div class="minimap-grid" id="minimapGrid"></div>
+
+    <main id="dayContent"></main>
+  </div>
+
+  <!-- VIEW: SUBJECTS -->
+  <div id="view-subjects" style="display:none; padding: 14px 16px;">
+    <div class="subjects-header">
+      <div class="section-label" style="margin-bottom:0; padding:0;">
+        <span>Asignaturas</span>
+      </div>
+      <button class="edit-mode-btn" id="toggleEditSubjectsBtn" onclick="toggleEditSubjects()">Editar</button>
+    </div>
+    <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px; padding:0 2px;" id="totalHoursBadge">
+    </div>
+    <div id="subjectsList"></div>
+  </div>
+
+  <!-- VIEW: SKIPPED / UNSCHEDULED -->
+  <div id="view-missed" style="display:none; padding: 14px 16px;">
+    <div class="section-label">
+      <span>Pendientes / Sin programar</span>
+      <button class="btn-today" onclick="openAddModal(null)">+ Sin fecha</button>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">
+      Tareas con estado <code>"skipped"</code>, atrasadas o sin fecha asignada (<code>date: null</code>). Asígnales día
+      y hueco libre.
+    </p>
+    <div id="missedList"></div>
+  </div>
+
+  <!-- VIEW: AJUSTES -->
+  <div id="view-data" style="display:none; padding: 14px 16px;">
+    <div class="section-label"><span>Ajustes</span></div>
+
+    <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn-primary" id="gcalConnectBtn">🔗 Conectar Google Calendar</button>
+        <button class="btn-secondary" id="gcalSyncBtn" style="display:none;">🔄 Sincronizar ahora</button>
+      </div>
+      <p id="gcalStatusText" style="font-size:0.78rem;color:var(--text-muted);margin:0;">
+        No conectado. Inicia sesión para sincronizar tus calendarios en tiempo real.
+      </p>
+    </div>
+
+    <!-- Opción fija: Modo oscuro / claro -->
+    <div class="setting-row">
+      <span class="setting-row-label" id="themeLabel">☀️ Modo claro</span>
+      <label class="ios-switch" aria-label="Cambiar entre modo claro y oscuro">
+        <input type="checkbox" id="darkModeToggle" />
+        <span class="ios-slider"></span>
+      </label>
+    </div>
+
+    <!-- Desplegable 1: Calendarios -->
+    <details class="settings-group" open>
+      <summary>📅 Conectar Google Calendar (uno o varios)</summary>
+      <div class="settings-body">
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+          Añade la URL secreta en formato <strong>.ics</strong> de tus calendarios de Google
+          (<em>Ajustes del calendario → Integrar el calendario → Dirección secreta en formato iCal</em>)
+          o importa un archivo <code>.ics</code> descargado.
+        </p>
+
+        <div id="connectedCalendarsList" style="display:grid;gap:8px;margin-bottom:12px;"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="calNameInput" placeholder="Nombre (ej: Tecnun / Entreno)" />
+          <input type="color" id="calColorInput" value="#007aff" style="height:42px;padding:4px;cursor:pointer;" />
+        </div>
+        <input type="text" id="calUrlInput"
+          placeholder="URL .ics de Google Calendar (https://calendar.google.com/.../basic.ics)" />
+        <div class="btn-row">
+          <button class="btn-primary" id="addCalUrlBtn">+ Añadir y sincronizar</button>
+          <button class="btn-secondary" id="syncAllCalsBtn">🔄 Sincronizar</button>
+        </div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+          <label style="font-size:0.76rem;color:var(--text-muted);display:block;margin-bottom:6px;">
+            O sube un archivo <code>.ics</code> exportado desde Google Calendar (sin problemas de CORS):
+          </label>
+          <input type="file" id="icsFileInput" accept=".ics,text/calendar" multiple style="font-size:0.82rem;" />
+        </div>
+      </div>
+    </details>
+
+    <!-- Desplegable 2: Exportar -->
+    <details class="settings-group">
+      <summary>📤 Exportar estado para otros chats</summary>
+      <div class="settings-body">
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+          Copia el JSON actual (con tus presupuestos por asignatura, checks, tareas <code>skipped</code> y sin
+          programar)
+          para pegarlo en el chat de cada asignatura.
+        </p>
+        <div class="btn-row">
+          <button class="btn-primary" id="copyJsonBtn">Copiar JSON al portapapeles</button>
+          <button class="btn-secondary" id="downloadJsonBtn">Descargar .json</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Desplegable 3: Actualizar -->
+    <details class="settings-group">
+      <summary>📥 Actualizar plan (pegar nuevo DATA o tareas)</summary>
+      <div class="settings-body">
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">
+          Pega aquí el bloque <code>const DATA = {...};</code>, un JSON completo o un array <code>[ ... ]</code> de
+          tareas
+          nuevas para fusionarlas.
+        </p>
+        <textarea id="importTextarea"
+          placeholder="Pega aquí const DATA = { ... }, JSON completo o un array [ { &quot;id&quot;: ... } ] de tareas..."></textarea>
+        <div class="btn-row">
+          <button class="btn-primary" id="importDataBtn">Cargar / Fusionar plan</button>
+          <button class="btn-secondary" id="resetDefaultBtn" style="color:var(--danger);">Restaurar base</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Opción fija: Reiniciar todo -->
+    <button class="btn-danger-full" id="resetAllHardBtn">🗑️ Reiniciar todo</button>
+
+  </div>
+
+  <!-- VIEW: TESTS -->
+  <div id="view-tests">
+    <iframe id="testsFrame" src="Tests y simulacros.html" title="Tests y simulacros"></iframe>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="tab-btn active" data-tab="day"><span class="ico">📅</span><span>Plan Día</span></button>
+    <button class="tab-btn" data-tab="subjects"><span class="ico">📊</span><span>Asignaturas</span></button>
+    <button class="tab-btn" data-tab="tests"><span class="ico">📝</span><span>Tests</span></button>
+    <button class="tab-btn" data-tab="missed"><span class="ico">⏳</span><span>Por hacer</span><span class="badge-count"
+        id="missedBadge" style="display:none">0</span></button>
+    <button class="tab-btn" data-tab="data"><span class="ico">⚙️</span><span>Configuración</span></button>
+  </nav>
+
+  <!-- Modal: Add / Replan Task -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Nueva tarea de estudio</h3>
+        <button class="mini-btn" onclick="closeModal('taskModal')">✕</button>
+      </div>
+      <input type="hidden" id="editTaskId" />
+      <label style="font-size:0.76rem;color:var(--text-muted)">Fecha (dejar vacío = sin programar / backlog)</label>
+      <input type="date" id="taskDateInput" />
+      <label style="font-size:0.76rem;color:var(--text-muted)">Asignatura</label>
+      <select id="taskSubjectInput"></select>
+      <label style="font-size:0.76rem;color:var(--text-muted)">Tipo de tarea</label>
+      <select id="taskTypeInput">
+        <option value="teoria">Teoría (teoria)</option>
+        <option value="problemas">Problemas (problemas)</option>
+        <option value="examen_anterior">Examen de años anteriores (examen_anterior)</option>
+        <option value="repaso">Repaso (repaso)</option>
+        <option value="formulas">Resumen / Fórmulas (formulas)</option>
+      </select>
+      <label style="font-size:0.76rem;color:var(--text-muted)">Descripción concreta</label>
+      <input type="text" id="taskDescInput" placeholder="Ej: Boletín Tema 2: conducción 1D" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:0.76rem;color:var(--text-muted)">Inicio sugerido (opcional)</label>
+          <input type="time" id="taskStartInput" />
+        </div>
+        <div>
+          <label style="font-size:0.76rem;color:var(--text-muted)">Duración (minutos)</label>
+          <input type="number" id="taskDurInput" value="90" step="15" min="15" max="480" />
+        </div>
+      </div>
+      <button class="btn-primary" id="saveTaskBtn">Guardar tarea</button>
+    </div>
+  </div>
+
+  <!-- Modal: Add Subject -->
+  <div class="modal-backdrop" id="subjectModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Nueva asignatura</h3>
+        <button class="mini-btn" onclick="closeModal('subjectModal')">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
+        <div>
+          <label style="font-size:0.76rem;color:var(--text-muted)">ID / Siglas</label>
+          <input type="text" id="subjIdInput" placeholder="Ej: FIS" maxlength="8" />
+        </div>
+        <div>
+          <label style="font-size:0.76rem;color:var(--text-muted)">Nombre corto</label>
+          <input type="text" id="subjShortInput" placeholder="Ej: Física II" />
+        </div>
+      </div>
+      <label style="font-size:0.76rem;color:var(--text-muted)">Nombre completo</label>
+      <input type="text" id="subjNameInput" placeholder="Ej: Física II (Electromagnetismo)" />
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <div>
+          <label style="font-size:0.76rem;color:var(--text-muted)">Nivel de dificultad (0–3)</label>
+          <select id="subjLevelInput">
+            <option value="1">Nivel 1 (Baja)</option>
+            <option value="2" selected>Nivel 2 (Media)</option>
+            <option value="3">Nivel 3 (Alta)</option>
+            <option value="0">Nivel 0 (Muy baja)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.76rem;color:var(--text-muted)">Color</label>
+          <input type="color" id="subjColorInput" value="#007aff" style="height:42px; padding:4px; cursor:pointer;" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <div>
+          <label style="font-size:0.76rem;color:var(--text-muted)">Fecha del examen</label>
+          <input type="date" id="subjDateInput" />
+        </div>
+        <div>
+          <label style="font-size:0.76rem;color:var(--text-muted)">Hora del examen</label>
+          <input type="time" id="subjTimeInput" value="09:00" />
+        </div>
+      </div>
+      <button class="btn-primary" id="saveSubjectBtn">Añadir asignatura</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Guardado</div>
+
+  <script>
+
+    function getSystemTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    const DATA = {
+      config: {
+        today: getSystemTodayISO(),
+        periodStart: "2026-12-24",
+        periodEnd: "2027-01-19",
+        wakeTime: "08:30",
+        sleepTime: "22:30",
+        holidays: [],
+        eveMaxReviewHours: 2.0,
+        travelMinutes: {
+          casa_uni: 30,
+          uni_entreno: 15,
+          uni_curro: 15
+        }
+      },
+      subjects: [],
+      weeklyFixed: [],
+      specificEvents: [],
+      examChecklist: [
+        "DNI o carné universitario UNAV",
+        "Calculadora científica (pilas revisadas, no programable)",
+        "2 bolígrafos azul/negro + lápiz, goma y regla",
+        "Formulario / tablas permitidas por el profesor",
+        "Botella de agua y snack ligero"
+      ],
+      calendars: [], // Aquí se guardan los calendarios conectados (nombre, url .ics, color, activo)
+      tasks: []
+    };
+    // ============================================================================
+
+    const STORAGE_KEY = "tecnun_exam_planner_26_27_v9";
+    const TYPE_LABELS = {
+      teoria: "Teoría",
+      problemas: "Problemas",
+      examen_anterior: "Examen anterior",
+      repaso: "Repaso",
+      formulas: "Fórmulas / Resumen"
+    };
+
+    function toMin(hhmm) {
+      if (!hhmm || typeof hhmm !== "string" || !hhmm.includes(":")) return 0;
+      const [h, m] = hhmm.split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+    function fromMin(mins) {
+      const safe = Math.max(0, Math.round(mins));
+      const h = Math.floor(safe / 60);
+      const m = safe % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+    function parseDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function addDays(iso, delta) {
+      const d = parseDate(iso);
+      d.setDate(d.getDate() + delta);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+    function diffDays(isoA, isoB) {
+      const a = parseDate(isoA);
+      const b = parseDate(isoB);
+      return Math.round((b - a) / (1000 * 60 * 60 * 24));
+    }
+
+    function computeOccupiedFor(cfg, subjects, weeklyFixed, specificEvents, dateIso) {
+      const dObj = parseDate(dateIso);
+      const dow = dObj.getDay();
+      const blocks = [];
+
+      (weeklyFixed || []).filter(b => b.dow === dow).forEach(b => {
+        const startM = Math.max(toMin(cfg.wakeTime), toMin(b.start) - (b.travelBefore || 0));
+        const endM = Math.min(toMin(cfg.sleepTime), toMin(b.end) + (b.travelAfter || 0));
+        blocks.push({
+          startM, endM, rawStart: b.start, rawEnd: b.end,
+          title: b.title, location: b.location || "",
+          travelNote: (b.travelBefore || b.travelAfter) ? `Incluye traslado (${b.travelBefore || 0}m antes / ${b.travelAfter || 0}m después)` : "",
+          isExam: false
+        });
+      });
+
+      (specificEvents || []).filter(b => b.date === dateIso).forEach(b => {
+        const startM = Math.max(toMin(cfg.wakeTime), toMin(b.start) - (b.travelBefore || 0));
+        const endM = Math.min(toMin(cfg.sleepTime), toMin(b.end) + (b.travelAfter || 0));
+        blocks.push({
+          startM, endM, rawStart: b.start, rawEnd: b.end,
+          title: b.title, location: b.location || "",
+          travelNote: (b.travelBefore || b.travelAfter) ? `Incluye traslado (${b.travelBefore || 0}m / ${b.travelAfter || 0}m)` : "",
+          isExam: false
+        });
+      });
+
+      (subjects || []).filter(s => s.examDate === dateIso).forEach(s => {
+        const exStart = toMin(s.examTime);
+        const startM = Math.max(toMin(cfg.wakeTime), exStart - (cfg.travelMinutes.casa_uni || 30));
+        const endM = exStart + 150;
+        blocks.push({
+          startM, endM, rawStart: s.examTime, rawEnd: fromMin(endM),
+          title: `EXAMEN: ${s.name}`, location: "Tecnun",
+          travelNote: "Salida de casa 30m antes", isExam: true
+        });
+      });
+
+      return blocks.sort((a, b) => a.startM - b.startM);
+    }
+
+    function computeFreeSlotsFor(cfg, subjects, weeklyFixed, specificEvents, dateIso) {
+      const wake = toMin(cfg.wakeTime);
+      const sleep = toMin(cfg.sleepTime);
+      const blocks = computeOccupiedFor(cfg, subjects, weeklyFixed, specificEvents, dateIso);
+      const free = [];
+      let cursor = wake;
+      blocks.forEach(b => {
+        if (b.startM > cursor && b.startM - cursor >= 30) free.push({startM: cursor, endM: b.startM});
+        cursor = Math.max(cursor, b.endM);
+      });
+      if (sleep - cursor >= 30) free.push({startM: cursor, endM: sleep});
+      return free;
+    }
+
+    let state = loadState();
+    let showMinimap = true;
+    let editingSubjects = false;
+    let examChecklistState = {};
+
+    function getInitialSelectedDate() {
+      const today = state.config.today;
+      if (today < state.config.periodStart) return state.config.periodStart;
+      if (today > state.config.periodEnd) return state.config.periodEnd;
+      return today;
+    }
+
+    let selectedDate = getInitialSelectedDate();
+
+    const _initDateObj = new Date();
+    let calendarYear = _initDateObj.getFullYear();
+    let calendarMonth = _initDateObj.getMonth();
+
+    function isValidISO(str) {
+      return typeof str === "string" && /^\d{4}-\d{2}-\d{2}$/.test(str);
+    }
+
+    function normalizeTask(t) {
+      const typeMap = {"teoría": "teoria", "examen": "examen_anterior", "resumen": "formulas"};
+      const statusMap = {"missed": "skipped"};
+      return {
+        id: t.id || ("t-" + Math.random().toString(36).slice(2, 8)),
+        date: isValidISO(t.date) ? t.date : null,
+        subjectId: t.subjectId,
+        type: typeMap[t.type] || t.type || "teoria",
+        description: t.description || "",
+        startTime: (typeof t.startTime === "string" && /^\d{2}:\d{2}$/.test(t.startTime)) ? t.startTime : null,
+        durationMin: Math.max(5, Number(t.durationMin || 60)),
+        status: statusMap[t.status] || t.status || "pending"
+      };
+    }
+
+    function isExamPassed(subjectId, todayIso, targetState) {
+      const src = targetState || state;
+      const day = todayIso || src.config.today;
+      const subj = (src.subjects || []).find(s => s.id === subjectId);
+      return Boolean(subj && subj.examDate && subj.examDate < day);
+    }
+
+    function syncPastExams(targetState = state, silent = true) {
+      const todayIso = getSystemTodayISO();
+      targetState.config.today = todayIso;
+      const before = targetState.tasks.length;
+      targetState.tasks = targetState.tasks.filter(t => !isExamPassed(t.subjectId, todayIso, targetState));
+      const removed = before - targetState.tasks.length;
+      if (removed > 0 && !silent) showToast(`Eliminadas ${removed} tareas de exámenes ya pasados`);
+      return removed;
+    }
+
+    function loadState() {
+      let loaded = null;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.config && Array.isArray(parsed.subjects) && Array.isArray(parsed.tasks)) {
+            parsed.tasks = parsed.tasks.map(normalizeTask);
+            loaded = parsed;
+          }
+        }
+      } catch (e) { }
+      if (!loaded) {
+        loaded = JSON.parse(JSON.stringify(DATA));
+        loaded.tasks = [];
+      }
+      syncPastExams(loaded, true);
+      try {localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));} catch (e) { }
+      return loaded;
+    }
+
+    function saveState(msg) {
+      state.tasks = state.tasks.map(normalizeTask);
+      syncPastExams(state, true);
+      try {localStorage.setItem(STORAGE_KEY, JSON.stringify(state));} catch (e) { }
+      if (msg) showToast(msg);
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function formatHours(mins) {
+      const safe = Math.max(0, Math.round(mins));
+      const h = Math.floor(safe / 60);
+      const m = safe % 60;
+      if (h === 0) return `${m}m`;
+      return m === 0 ? `${h}h` : `${h}h ${m}m`;
+    }
+
+    function getSubject(id) {
+      return state.subjects.find(s => s.id === id) || {id, name: id, short: id, level: 1, budgetMin: 0, fixedBudgetMin: null, color: "#0969da"};
+    }
+
+    function getOccupiedBlocks(dateIso) {
+      return computeOccupiedFor(state.config, state.subjects, state.weeklyFixed, state.specificEvents, dateIso);
+    }
+
+    function getFreeSlots(dateIso) {
+      return computeFreeSlotsFor(state.config, state.subjects, state.weeklyFixed, state.specificEvents, dateIso);
+    }
+
+    function checkOverlap(dateIso, startTime, durationMin) {
+      if (!dateIso || !startTime) return null;
+      const s = toMin(startTime);
+      const e = s + Number(durationMin || 60);
+      const blocks = getOccupiedBlocks(dateIso);
+      for (const b of blocks) {
+        if (s < b.endM && e > b.startM) return `Solapa con "${b.title}" (${fromMin(b.startM)}–${fromMin(b.endM)})`;
+      }
+      if (s < toMin(state.config.wakeTime) || e > toMin(state.config.sleepTime)) {
+        return `Fuera de horario (${state.config.wakeTime}–${state.config.sleepTime})`;
+      }
+      return null;
+    }
+
+    function isBacklogTask(t, today) {
+      if (isExamPassed(t.subjectId, today)) return false;
+      if (t.status === "done") return false;
+      if (t.status === "skipped") return true;
+      if (!t.date) return true;
+      if (t.status === "pending" && t.date < today) return true;
+      return false;
+    }
+
+    function renderHeader() {
+      const today = state.config.today;
+      const upcoming = state.subjects.filter(s => s.examDate >= today).sort((a, b) => a.examDate.localeCompare(b.examDate));
+      const pill = document.getElementById("nextExamPill");
+      if (upcoming.length > 0) {
+        const next = upcoming[0];
+        const d = diffDays(today, next.examDate);
+        const label = d === 0 ? "¡HOY!" : d === 1 ? "Mañana" : `en ${d} días`;
+        pill.textContent = `🎯 ${next.short}: ${label}`;
+      } else {
+        pill.textContent = "🎉 Exámenes completados";
+      }
+
+      const dayTasks = state.tasks.filter(t => t.date === selectedDate);
+      const dayTotalMin = dayTasks.reduce((acc, t) => acc + Number(t.durationMin || 0), 0);
+      const dayDoneMin = dayTasks.filter(t => t.status === "done").reduce((acc, t) => acc + Number(t.durationMin || 0), 0);
+      const dayPct = dayTotalMin ? Math.round((dayDoneMin / dayTotalMin) * 100) : 0;
+      document.getElementById("dayProgText").textContent = `${dayPct}% (${formatHours(dayDoneMin)}/${formatHours(dayTotalMin)})`;
+      document.getElementById("dayProgBar").style.width = `${dayPct}%`;
+
+      const allBudgetMin = state.tasks.reduce((acc, t) => acc + Number(t.durationMin || 0), 0);
+      const activeDoneMin = state.tasks.filter(t => t.status === "done").reduce((acc, t) => acc + Number(t.durationMin || 0), 0);
+      const allPct = allBudgetMin ? Math.min(100, Math.round((activeDoneMin / allBudgetMin) * 100)) : 0;
+      document.getElementById("totalProgText").textContent = `${allPct}% (${formatHours(activeDoneMin)}/${formatHours(allBudgetMin)})`;
+      document.getElementById("totalProgBar").style.width = `${allPct}%`;
+
+      const missedCount = state.tasks.filter(t => isBacklogTask(t, today)).length;
+      const badge = document.getElementById("missedBadge");
+      if (missedCount > 0) {badge.style.display = "inline-block"; badge.textContent = missedCount;}
+      else {badge.style.display = "none";}
+    }
+
+    function renderMinimap() {
+      const today = state.config.today;
+      const grid = document.getElementById("minimapGrid");
+      const monthDate = new Date(calendarYear, calendarMonth, 1);
+      const monthName = monthDate.toLocaleDateString("es-ES", {month: "long", year: "numeric"});
+      document.getElementById("minimapMonthLabel").textContent = monthName;
+
+      if (!showMinimap) {
+        grid.style.display = "none";
+        return;
+      }
+      grid.style.display = "grid";
+      grid.innerHTML = "";
+
+      ["L", "M", "X", "J", "V", "S", "D"].forEach(h => {
+        const el = document.createElement("div");
+        el.className = "mm-head";
+        el.textContent = h;
+        grid.appendChild(el);
+      });
+
+      const firstDayDow = (monthDate.getDay() + 6) % 7;
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDayDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "mm-cell empty";
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calendarYear}-${String(calendarMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const cell = document.createElement("div");
+        const exams = (state.examEvents || []).filter(e => e.date === iso);
+        const isHoliday = (state.config.holidays || []).includes(iso);
+        const isPast = iso < today;
+        const tasks = state.tasks.filter(t => t.date === iso);
+        const mins = tasks.reduce((a, t) => a + Number(t.durationMin || 0), 0);
+
+        cell.className = "mm-cell"
+          + (isPast ? " past" : "")
+          + (iso === selectedDate ? " active" : "")
+          + (iso === today ? " today" : "")
+          + (exams.length ? " exam" : "")
+          + (isHoliday ? " holiday" : "");
+
+        const dotsHtml = exams.map(e => `<span class="mm-dot" style="background:${e.color}"></span>`).join("")
+          || [...new Set(tasks.map(t => t.subjectId))].slice(0, 4).map(sid => `<span class="mm-dot" style="background:${getSubject(sid).color}"></span>`).join("");
+
+        cell.innerHTML = `
+      <span class="mm-num">${d}</span>
+      <div class="mm-dots">${dotsHtml}</div>
+      <span class="mm-load">${exams.length ? "EX" : isHoliday ? "FEST" : mins > 0 ? (mins / 60).toFixed(1) + "h" : ""}</span>
+    `;
+        cell.onclick = () => {selectedDate = iso; renderAll();};
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderDay() {
+      const today = state.config.today;
+      const isPastDay = selectedDate < today;
+      const dObj = parseDate(selectedDate);
+      const fmt = dObj.toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+      const titleEl = document.getElementById("currentDateTitle");
+      titleEl.textContent = fmt;
+      titleEl.classList.toggle("past-title", isPastDay);
+
+      const examsToday = state.subjects.filter(s => s.examDate === selectedDate);
+      const tomorrow = addDays(selectedDate, 1);
+      const examsTomorrow = state.subjects.filter(s => s.examDate === tomorrow);
+      const isHoliday = (state.config.holidays || []).includes(selectedDate);
+
+      let meta = [];
+      if (selectedDate === today) meta.push("HOY");
+      else if (isPastDay) meta.push("Día pasado");
+      if (examsToday.length) meta.push(isPastDay ? "✅ EXAMEN REALIZADO" : "🚨 DÍA DE EXAMEN");
+      else if (examsTomorrow.length && !isPastDay) meta.push("⚡ Víspera de examen");
+      if (isHoliday) meta.push("🎉 Festivo (bloqueado)");
+      document.getElementById("dayMetaLabel").textContent = meta.join(" · ") || `Jornada (${state.config.wakeTime}–${state.config.sleepTime})`;
+
+      const container = document.getElementById("dayContent");
+      let html = "";
+
+      if (isHoliday) {
+        html += `
+      <div class="banner holiday-day">
+        <h3>🎉 Día bloqueado por festividad</h3>
+        <p>No hay tareas de estudio programadas para este día. ¡Disfruta y descansa!</p>
+      </div>
+    `;
+      }
+
+      if (examsToday.length > 0) {
+        examsToday.forEach(ex => {
+          if (ex.examDate < today) {
+            html += `<div class="banner past-exam-day"><h3>✅ EXAMEN COMPLETADO: ${ex.name} (${ex.examTime})</h3><p>Fecha superada.</p></div>`;
+          } else {
+            const checksHtml = (state.examChecklist || []).map((item, i) => {
+              const key = `${selectedDate}_${ex.id}_${i}`;
+              const checked = !!examChecklistState[key];
+              return `<label class="check-item ${checked ? "checked" : ""}"><input type="checkbox" ${checked ? "checked" : ""} onchange="toggleExamCheck('${key}')" /><span>${item}</span></label>`;
+            }).join("");
+            html += `<div class="banner exam-day"><h3>🎯 EXAMEN HOY: ${ex.name} (${ex.examTime})</h3><p>Prioridad absoluta: descanso, puntualidad y checklist listo.</p><div class="checklist">${checksHtml}</div></div>`;
+          }
+        });
+      }
+
+      if (examsTomorrow.length > 0 && !isPastDay) {
+        const names = examsTomorrow.map(e => `${e.name} (${e.examTime})`).join(", ");
+        html += `<div class="banner eve-day"><h3>⚡ Víspera de examen: ${names}</h3><p>Repaso ligero y dormir pronto.</p></div>`;
+      }
+
+      const freeSlots = getFreeSlots(selectedDate);
+      const freeHtml = freeSlots.length
+        ? freeSlots.map(s => `<span class="slot-chip">${fromMin(s.startM)}–${fromMin(s.endM)} (${formatHours(s.endM - s.startM)})</span>`).join("")
+        : `<span style="font-size:0.78rem;color:var(--text-muted)">Día completo bloqueado / sin franjas libres</span>`;
+
+      html += `
+    <div class="free-slots-box">
+      <div class="section-label">
+        <span>Huecos libres reales</span>
+        <button class="btn-today" onclick="openAddModal('${selectedDate}')">+ Tarea</button>
+      </div>
+      <div class="slot-chips">${freeHtml}</div>
+    </div>
+  `;
+
+      const fixedBlocks = getOccupiedBlocks(selectedDate).map(b => ({kind: "block", sortM: b.startM, data: b}));
+      const dayTasks = state.tasks.filter(t => t.date === selectedDate).map(t => ({kind: "task", sortM: t.startTime ? toMin(t.startTime) : 9999, data: t}));
+      const timeline = [...fixedBlocks, ...dayTasks].sort((a, b) => a.sortM - b.sortM);
+
+      html += `<div class="section-label"><span>Agenda y tareas del día (${dayTasks.length})</span></div>`;
+      if (timeline.length === 0) {
+        html += `<div class="empty-box">No hay tareas ni eventos para este día.<br/>Pulsa <strong>+ Tarea</strong> para añadir una.</div>`;
+      } else {
+        html += `<div class="timeline-list">`;
+        timeline.forEach(item => {
+          if (item.kind === "block") {
+            const b = item.data;
+            const passedExam = b.isExam && isPastDay;
+            html += `
+          <div class="block-card ${b.isExam ? "exam-block" : ""} ${passedExam ? "passed" : ""}">
+            <div class="block-time">${b.rawStart}<br/>${b.rawEnd}</div>
+            <div class="block-info">
+              <div class="block-title">${passedExam ? "✅" : b.isExam ? "🚨" : "🔒"} ${b.title}</div>
+              <div class="block-meta">${b.location}${b.travelNote ? " · " + b.travelNote : ""}</div>
+            </div>
+          </div>
+        `;
+          } else {
+            const t = item.data;
+            const subj = getSubject(t.subjectId);
+            const endStr = t.startTime ? fromMin(toMin(t.startTime) + Number(t.durationMin || 0)) : "";
+            const overlap = checkOverlap(t.date, t.startTime, t.durationMin);
+            const typeLabel = TYPE_LABELS[t.type] || t.type;
+            html += `
+          <div class="task-card ${t.status === "done" ? "done" : ""} ${t.status === "skipped" ? "skipped" : ""}" style="border-left-color:${subj.color}">
+            <div class="task-top">
+              <span class="subj-badge" style="background:${subj.color}">${subj.id} · ${subj.short}</span>
+              <span class="type-badge">${typeLabel}</span>
+              <span class="time-badge">${t.startTime ? `${t.startTime}–${endStr}` : "Sin hora"} · ${formatHours(t.durationMin)}</span>
+            </div>
+            ${overlap ? `<div class="overlap-warn">⚠️ ${overlap}</div>` : ""}
+            <div class="task-body">
+              <input type="checkbox" class="task-check" ${t.status === "done" ? "checked" : ""} onchange="toggleTaskDone('${t.id}')" />
+              <div class="task-desc">${t.description}</div>
+            </div>
+            <div class="task-actions">
+              <button class="mini-btn ${t.status === "skipped" ? "active-skipped" : ""}" onclick="markTaskSkipped('${t.id}')">${t.status === "skipped" ? "✕ Skipped" : "Marcar Skipped"}</button>
+              <button class="mini-btn" onclick="openEditModal('${t.id}')">Replanificar / Editar</button>
+              <button class="mini-btn danger" onclick="deleteTask('${t.id}')">Borrar</button>
+            </div>
+          </div>
+        `;
+          }
+        });
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderSubjects() {
+      const today = state.config.today;
+      const list = document.getElementById("subjectsList");
+      const editBtn = document.getElementById("toggleEditSubjectsBtn");
+      if (editBtn) {
+        editBtn.textContent = editingSubjects ? "Hecho" : "Editar";
+        editBtn.classList.toggle("done", editingSubjects);
+      }
+
+      let totalDone = 0;
+      let totalPlan = 0;
+
+      const html = state.subjects
+        .filter(s => s.examDate >= today)
+        .map(s => {
+          const passed = s.examDate < today;
+          const tasks = state.tasks.filter(t => t.subjectId === s.id);
+          const planMin = tasks.reduce((a, t) => a + Number(t.durationMin || 0), 0);
+          const doneMin = passed ? planMin : tasks.filter(t => t.status === "done").reduce((a, t) => a + Number(t.durationMin || 0), 0);
+          totalDone += doneMin;
+          totalPlan += planMin;
+
+          const pct = passed ? 100 : (planMin ? Math.min(100, Math.round((doneMin / planMin) * 100)) : 0);
+          const daysLeft = diffDays(today, s.examDate);
+          const daysLabel = passed ? "✅ Examen pasado" : daysLeft === 0 ? "🚨 HOY" : `Faltan ${daysLeft}d (${s.examDate.slice(5)} ${s.examTime})`;
+
+          return `
+      <div class="subj-edit-row ${editingSubjects ? "editing" : ""}">
+        <button class="subj-del-btn" onclick="deleteSubject('${s.id}')" title="Eliminar asignatura">−</button>
+        <div class="card ${passed ? "subj-completed" : ""}" style="border-left:4px solid ${s.color}">
+          <div class="subj-row-top">
+            <div>
+              <strong style="font-size:0.92rem;">${s.id} · ${s.name}</strong>
+              ${editingSubjects
+              ? `<select class="level-select lvl-${s.level}" onchange="updateSubjectLevel('${s.id}', this.value)">
+                 <option value="0" ${s.level === 0 ? "selected" : ""}>Nivel 0</option>
+                 <option value="1" ${s.level === 1 ? "selected" : ""}>Nivel 1</option>
+                 <option value="2" ${s.level === 2 ? "selected" : ""}>Nivel 2</option>
+                 <option value="3" ${s.level === 3 ? "selected" : ""}>Nivel 3</option>
+     </select>`
+              : `<span class="level-pill lvl-${s.level}">Nivel ${s.level}</span>`
+            }
+            </div>
+            <span style="font-size:0.75rem;color:${passed ? "var(--success)" : "var(--text-muted)"};white-space:nowrap;">${daysLabel}</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${passed ? "var(--success)" : s.color}"></div></div>
+          <div class="subj-stats">
+            <span>Planif: <strong>${formatHours(planMin)}</strong></span>
+            <span>Hechas: <strong>${formatHours(doneMin)}</strong> (${pct}%)</span>
+          </div>
+        </div>
+      </div>
+    `;
+        }).join("");
+
+      const addBtnHtml = editingSubjects
+        ? `<button class="add-subj-card" onclick="openAddSubjectModal()"><span>＋ Añadir asignatura</span></button>`
+        : "";
+
+      document.getElementById("totalHoursBadge").textContent = `Hechas: ${formatHours(totalDone)} / Plan: ${formatHours(totalPlan)}`;
+      list.innerHTML = (html || `<div class="empty-box" style="margin-bottom:10px;">No hay asignaturas.</div>`) + addBtnHtml;
+    }
+
+    window.toggleEditSubjects = function () {
+      editingSubjects = !editingSubjects;
+      renderSubjects();
+    };
+
+    window.deleteSubject = function (id) {
+      const s = state.subjects.find(x => x.id === id);
+      if (!s) return;
+      const taskCount = state.tasks.filter(t => t.subjectId === id).length;
+      const extra = taskCount > 0 ? `\n\nTambién se borrarán ${taskCount} tarea(s) asociadas.` : "";
+      if (!confirm(`¿Eliminar la asignatura "${s.name}" (${s.id})?${extra}`)) return;
+      state.subjects = state.subjects.filter(x => x.id !== id);
+      state.tasks = state.tasks.filter(t => t.subjectId !== id);
+      saveState(`Eliminada ${s.short || s.id}`);
+    };
+
+    window.updateSubjectLevel = function (id, newLevel) {
+      const s = state.subjects.find(x => x.id === id);
+      if (!s) return;
+      const lvl = Number(newLevel);
+      s.level = lvl;
+      s.weight = Math.max(1, lvl);
+      saveState(`${s.short || s.id}: Nivel ${lvl}`);
+    };
+
+    window.openAddSubjectModal = function () {
+      document.getElementById("subjIdInput").value = "";
+      document.getElementById("subjShortInput").value = "";
+      document.getElementById("subjNameInput").value = "";
+      document.getElementById("subjLevelInput").value = "2";
+      document.getElementById("subjColorInput").value = "#007aff";
+      document.getElementById("subjDateInput").value = state.config.periodEnd || state.config.today;
+      document.getElementById("subjTimeInput").value = "09:00";
+      document.getElementById("subjectModal").classList.add("open");
+    };
+
+    document.getElementById("saveSubjectBtn").onclick = function () {
+      const id = document.getElementById("subjIdInput").value.trim().toUpperCase().replace(/\s+/g, "");
+      const name = document.getElementById("subjNameInput").value.trim();
+      const short = document.getElementById("subjShortInput").value.trim() || name.slice(0, 12);
+      const level = Number(document.getElementById("subjLevelInput").value || 2);
+      const color = document.getElementById("subjColorInput").value || "#007aff";
+      const examDate = document.getElementById("subjDateInput").value;
+      const examTime = document.getElementById("subjTimeInput").value || "09:00";
+
+      if (!id || !name || !examDate) {
+        alert("Rellena al menos el ID, el nombre y la fecha del examen.");
+        return;
+      }
+      if (state.subjects.some(s => s.id === id)) {
+        alert(`Ya existe una asignatura con el ID "${id}".`);
+        return;
+      }
+      state.subjects.push({
+        id,
+        name,
+        short,
+        level,
+        weight: Math.max(1, level),
+        allocatedHours: 0,
+        budgetMin: 0,
+        fixedBudgetMin: null,
+        color,
+        examDate,
+        examTime
+      });
+      closeModal("subjectModal");
+      saveState(`Añadida ${name}`);
+    };
+
+    function renderMissed() {
+      const today = state.config.today;
+      const backlog = state.tasks.filter(t => isBacklogTask(t, today));
+      const list = document.getElementById("missedList");
+      if (backlog.length === 0) {
+        list.innerHTML = `<div class="empty-box">🎉 ¡Todo al día! No tienes tareas pendientes sin programar.</div>`;
+        return;
+      }
+      list.innerHTML = backlog.map(t => {
+        const subj = getSubject(t.subjectId);
+        const typeLabel = TYPE_LABELS[t.type] || t.type;
+        const whenLabel = !t.date ? "Sin fecha" : t.status === "skipped" ? `Skipped (${t.date})` : `Atrasada (${t.date})`;
+        return `
+      <div class="task-card skipped" style="border-left-color:${subj.color};margin-bottom:10px;">
+        <div class="task-top">
+          <span class="subj-badge" style="background:${subj.color}">${subj.id} · ${subj.short}</span>
+          <span class="type-badge">${typeLabel}</span>
+          <span class="time-badge">${whenLabel} · ${formatHours(t.durationMin)}</span>
+        </div>
+        <div class="task-desc" style="margin:6px 0;">${t.description}</div>
+        <div class="task-actions">
+          <button class="mini-btn" onclick="quickMoveToday('${t.id}')">Programar Hoy</button>
+          <button class="mini-btn" onclick="openEditModal('${t.id}')">Elegir fecha/hora</button>
+          <button class="mini-btn danger" onclick="deleteTask('${t.id}')">Borrar</button>
+        </div>
+      </div>
+    `;
+      }).join("");
+    }
+
+    window.toggleTaskDone = function (id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = t.status === "done" ? "pending" : "done";
+      saveState(t.status === "done" ? "Tarea completada ✓" : "Marcada como pending");
+    };
+    window.markTaskSkipped = function (id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = t.status === "skipped" ? "pending" : "skipped";
+      saveState(t.status === "skipped" ? "Marcada como skipped" : "Restaurada a pending");
+    };
+    window.deleteTask = function (id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState("Tarea eliminada");
+    };
+    window.quickMoveToday = function (id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.date = state.config.today;
+      t.status = "pending";
+      const slots = getFreeSlots(t.date);
+      if (slots.length && !t.startTime) t.startTime = fromMin(slots[0].startM);
+      selectedDate = state.config.today;
+      const dObj = parseDate(selectedDate);
+      calendarYear = dObj.getFullYear();
+      calendarMonth = dObj.getMonth();
+      saveState("Programada para hoy");
+    };
+    window.toggleExamCheck = function (key) {
+      examChecklistState[key] = !examChecklistState[key];
+      renderDay();
+    };
+
+    function populateSubjectSelect() {
+      const sel = document.getElementById("taskSubjectInput");
+      sel.innerHTML = state.subjects.map(s => `<option value="${s.id}">${s.id} – ${s.name}</option>`).join("");
+    }
+    window.openAddModal = function (dateIso) {
+      populateSubjectSelect();
+      document.getElementById("taskModalTitle").textContent = "Nueva tarea de estudio";
+      document.getElementById("editTaskId").value = "";
+      document.getElementById("taskDateInput").value = dateIso || "";
+      document.getElementById("taskDescInput").value = "";
+      document.getElementById("taskDurInput").value = 90;
+      if (dateIso) {
+        const slots = getFreeSlots(dateIso);
+        document.getElementById("taskStartInput").value = slots.length ? fromMin(slots[0].startM) : "09:00";
+      } else {
+        document.getElementById("taskStartInput").value = "";
+      }
+      document.getElementById("taskModal").classList.add("open");
+    };
+    window.openEditModal = function (id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      populateSubjectSelect();
+      document.getElementById("taskModalTitle").textContent = "Replanificar / Editar tarea";
+      document.getElementById("editTaskId").value = t.id;
+      document.getElementById("taskDateInput").value = t.date || "";
+      document.getElementById("taskSubjectInput").value = t.subjectId;
+      document.getElementById("taskTypeInput").value = t.type;
+      document.getElementById("taskDescInput").value = t.description;
+      document.getElementById("taskStartInput").value = t.startTime || "";
+      document.getElementById("taskDurInput").value = t.durationMin || 60;
+      document.getElementById("taskModal").classList.add("open");
+    };
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    document.getElementById("saveTaskBtn").onclick = function () {
+      const id = document.getElementById("editTaskId").value;
+      const date = document.getElementById("taskDateInput").value || null;
+      const subjectId = document.getElementById("taskSubjectInput").value;
+      const type = document.getElementById("taskTypeInput").value;
+      const description = document.getElementById("taskDescInput").value.trim();
+      const startTime = document.getElementById("taskStartInput").value || null;
+      const durationMin = Number(document.getElementById("taskDurInput").value || 60);
+      if (!description) {alert("Escribe una descripción concreta."); return;}
+      if (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (t) Object.assign(t, {date, subjectId, type, description, startTime, durationMin, status: "pending"});
+      } else {
+        state.tasks.push({id: "t-" + Date.now(), date, subjectId, type, description, startTime, durationMin, status: "pending"});
+      }
+      if (date) {
+        selectedDate = date;
+        const dObj = parseDate(date);
+        calendarYear = dObj.getFullYear();
+        calendarMonth = dObj.getMonth();
+      }
+      closeModal("taskModal");
+      saveState("Tarea guardada");
+    };
+
+    document.getElementById("prevDayBtn").onclick = () => {
+      selectedDate = addDays(selectedDate, -1);
+      const dObj = parseDate(selectedDate);
+      calendarYear = dObj.getFullYear();
+      calendarMonth = dObj.getMonth();
+      renderAll();
+    };
+    document.getElementById("nextDayBtn").onclick = () => {
+      selectedDate = addDays(selectedDate, 1);
+      const dObj = parseDate(selectedDate);
+      calendarYear = dObj.getFullYear();
+      calendarMonth = dObj.getMonth();
+      renderAll();
+    };
+    document.getElementById("prevMonthBtn").onclick = () => {
+      calendarMonth--;
+      if (calendarMonth < 0) {calendarMonth = 11; calendarYear--;}
+      renderMinimap();
+    };
+    document.getElementById("nextMonthBtn").onclick = () => {
+      calendarMonth++;
+      if (calendarMonth > 11) {calendarMonth = 0; calendarYear++;}
+      renderMinimap();
+    };
+    document.getElementById("goTodayBtn").onclick = () => {
+      syncPastExams(state, true);
+      selectedDate = getSystemTodayISO();
+      const dObj = parseDate(selectedDate);
+      calendarYear = dObj.getFullYear();
+      calendarMonth = dObj.getMonth();
+      renderAll();
+    };
+    document.getElementById("toggleMinimapBtn").onclick = function () {
+      showMinimap = !showMinimap;
+      this.textContent = showMinimap ? "Ocultar mapa" : "Mostrar mapa";
+      renderMinimap();
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["day", "subjects", "tests", "missed", "data"].forEach(v => {
+          document.getElementById("view-" + v).style.display = v === tab ? "block" : "none";
+        });
+        // Opcional: ocultar la cabecera superior cuando estás haciendo un test para tener más pantalla
+        const header = document.querySelector("header");
+        if (header) header.style.display = tab === "tests" ? "none" : "block";
+        if (tab !== "tests") renderAll();
+      };
+    });
+
+    document.getElementById("copyJsonBtn").onclick = async () => {
+      const jsonStr = JSON.stringify(state, null, 2);
+      try {await navigator.clipboard.writeText(jsonStr); showToast("JSON copiado");}
+      catch (e) {document.getElementById("importTextarea").value = jsonStr; showToast("JSON volcado en el cuadro");}
+    };
+    document.getElementById("downloadJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type: "application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `tecnun_plan_${state.config.today}.json`;
+      a.click();
+    };
+    document.getElementById("importDataBtn").onclick = () => {
+      let raw = document.getElementById("importTextarea").value.trim();
+      if (!raw) return;
+      try {
+        raw = raw.replace(/^const\s+DATA\s*=\s*/, "").replace(/;\s*$/, "");
+        let parsed;
+        try {parsed = JSON.parse(raw);} catch (_) {parsed = Function('"use strict";return (' + raw + ')')();}
+        if (Array.isArray(parsed)) {
+          const incoming = parsed.map(normalizeTask);
+          const existingIds = new Set(state.tasks.map(t => t.id));
+          incoming.forEach(nt => {
+            if (existingIds.has(nt.id)) state.tasks[state.tasks.findIndex(x => x.id === nt.id)] = nt;
+            else state.tasks.push(nt);
+          });
+          saveState(`${incoming.length} tareas fusionadas`);
+          return;
+        }
+        if (!parsed || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.subjects)) throw new Error("Estructura inválida.");
+        parsed.config = Object.assign({}, state.config, parsed.config || {});
+        parsed.tasks = parsed.tasks.map(normalizeTask);
+        state = parsed;
+        saveState("Plan actualizado");
+      } catch (err) {alert("Error: " + err.message);}
+    };
+    document.getElementById("resetDefaultBtn").onclick = () => {
+      if (confirm("¿Seguro que quieres restaurar el plan base vacío?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = loadState();
+        selectedDate = getInitialSelectedDate();
+        const dObj = parseDate(selectedDate);
+        calendarYear = dObj.getFullYear();
+        calendarMonth = dObj.getMonth();
+        saveState("Restaurado");
+      }
+    };
+
+    function ensureCalendarsArray() {
+      if (!Array.isArray(state.calendars)) state.calendars = [];
+    }
+
+    function parseICSDate(val) {
+      if (!val) return null;
+      const clean = val.trim();
+      // Todo el día: YYYYMMDD
+      if (/^\d{8}$/.test(clean)) {
+        return {
+          date: `${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}`,
+          time: null,
+          allDay: true
+        };
+      }
+      // Fecha y hora: YYYYMMDDTHHMMSS(Z)
+      const m = clean.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);
+      if (!m) return null;
+      let dt;
+      if (m[7] === "Z") {
+        dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]));
+      } else {
+        dt = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+      }
+      const date = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const time = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+      return {date, time, allDay: false};
+    }
+
+    function parseICSDate(val) {
+      if (!val) return null;
+      const clean = val.trim();
+      // Todo el día: YYYYMMDD
+      if (/^\d{8}$/.test(clean)) {
+        return {
+          date: `${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}`,
+          time: null,
+          allDay: true,
+          jsDate: new Date(+clean.slice(0, 4), +clean.slice(4, 6) - 1, +clean.slice(6, 8))
+        };
+      }
+      // Fecha y hora: YYYYMMDDTHHMMSS(Z)
+      const m = clean.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);
+      if (!m) return null;
+      const dt = m[7] === "Z"
+        ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]))
+        : new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+      const date = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const time = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+      return {date, time, allDay: false, jsDate: dt};
+    }
+
+    function toISOFromJS(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function parseICS(icsText, calendarName, calendarId) {
+      const unfolded = icsText.replace(/\r?\n[ \t]/g, "");
+      const blocks = unfolded.split("BEGIN:VEVENT").slice(1);
+      const events = [];
+
+      // Rango máximo donde expandiremos eventos repetitivos (todo tu periodo + margen)
+      const rangeStart = parseDate(state.config.periodStart || "2026-01-01");
+      const rangeEnd = parseDate(state.config.periodEnd || "2027-12-31");
+      // Ampliamos 1 mes antes y 1 después para que no falte nada en el minimapa
+      rangeStart.setDate(rangeStart.getDate() - 31);
+      rangeEnd.setDate(rangeEnd.getDate() + 31);
+
+      const DAY_MAP = {SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6};
+
+      blocks.forEach(block => {
+        const getField = (name) => {
+          const re = new RegExp(`^${name}(?:;[^:]*)?:(.*)$`, "m");
+          const match = block.match(re);
+          return match ? match[1].trim() : "";
+        };
+
+        const title = (getField("SUMMARY") || "Evento")
+          .replace(/\\,/g, ",")
+          .replace(/\\;/g, ";")
+          .replace(/\\n/g, " ");
+        const location = (getField("LOCATION") || calendarName || "")
+          .replace(/\\,/g, ",")
+          .replace(/\\;/g, ";");
+
+        const dtStart = parseICSDate(getField("DTSTART"));
+        const dtEnd = parseICSDate(getField("DTEND"));
+        if (!dtStart) return;
+
+        const startStr = dtStart.allDay ? state.config.wakeTime : (dtStart.time || "09:00");
+        const endStr = dtEnd && !dtEnd.allDay && dtEnd.time
+          ? dtEnd.time
+          : (dtStart.allDay ? state.config.sleepTime : fromMin(toMin(startStr) + 60));
+
+        // Fechas excluidas (EXDATE)
+        const exdates = new Set();
+        const exMatches = block.match(/^EXDATE(?:;[^:]*)?:(.*)$/gm) || [];
+        exMatches.forEach(line => {
+          const val = line.split(":").slice(1).join(":");
+          val.split(",").forEach(part => {
+            const p = parseICSDate(part);
+            if (p) exdates.add(p.date);
+          });
+        });
+
+        const rrule = getField("RRULE");
+        if (!rrule) {
+          // Evento simple (sin repetición)
+          events.push({
+            calendarId,
+            date: dtStart.date,
+            start: startStr,
+            end: endStr,
+            title,
+            location,
+            travelBefore: 0,
+            travelAfter: 0
+          });
+          return;
+        }
+
+        // Evento repetitivo (RRULE: DAILY / WEEKLY)
+        const rule = {};
+        rrule.split(";").forEach(kv => {
+          const [k, v] = kv.split("=");
+          if (k && v) rule[k] = v;
+        });
+
+        const freq = rule.FREQ;
+        const interval = parseInt(rule.INTERVAL || "1", 10);
+        const untilObj = rule.UNTIL ? parseICSDate(rule.UNTIL) : null;
+        const maxDate = untilObj && untilObj.jsDate < rangeEnd ? untilObj.jsDate : rangeEnd;
+        const countLimit = rule.COUNT ? parseInt(rule.COUNT, 10) : Infinity;
+        const byDays = rule.BYDAY
+          ? rule.BYDAY.split(",").map(d => DAY_MAP[d.slice(-2)]).filter(n => n !== undefined)
+          : [dtStart.jsDate.getDay()];
+
+        let generated = 0;
+        const cursor = new Date(dtStart.jsDate.getFullYear(), dtStart.jsDate.getMonth(), dtStart.jsDate.getDate());
+
+        // Avanzamos hasta no antes de rangeStart para no perder tiempo en años pasados
+        while (cursor <= maxDate && generated < countLimit) {
+          const iso = toISOFromJS(cursor);
+          const inRange = cursor >= rangeStart;
+
+          if (freq === "DAILY") {
+            if (inRange && !exdates.has(iso)) {
+              events.push({calendarId, date: iso, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0});
+            }
+            generated++;
+            cursor.setDate(cursor.getDate() + interval);
+          } else if (freq === "WEEKLY") {
+            if (byDays.includes(cursor.getDay())) {
+              if (inRange && !exdates.has(iso)) {
+                events.push({calendarId, date: iso, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0});
+              }
+              generated++;
+            }
+            cursor.setDate(cursor.getDate() + 1);
+            // Al volver al domingo, saltamos las semanas de intervalo si interval > 1
+            if (interval > 1 && cursor.getDay() === 1) {
+              cursor.setDate(cursor.getDate() + 7 * (interval - 1));
+            }
+          } else {
+            // Otros (MONTHLY/YEARLY): añadimos al menos la fecha base
+            if (inRange && !exdates.has(dtStart.date)) {
+              events.push({calendarId, date: dtStart.date, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0});
+            }
+            break;
+          }
+        }
+      });
+
+      return events;
+    }
+
+    const EXAM_PALETTE = [
+      "#dc2626", "#2563eb", "#7c3aed", "#059669",
+      "#d97706", "#db2777", "#0891b2", "#4f46e5"
+    ];
+
+    function normText(s) {
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function makeSubjectId(name) {
+      const words = normText(name)
+        .replace(/[^a-z0-9\s]/g, "")
+        .split(/\s+/)
+        .filter(w => w && !["de", "del", "la", "el", "en", "y", "a", "los", "las"].includes(w));
+
+      if (words.length >= 2) {
+        return (words[0].slice(0, 2) + words[1].slice(0, 2)).toUpperCase().slice(0, 4);
+      }
+      return (words[0] || "EX").toUpperCase().slice(0, 4);
+    }
+
+    function isExamEvent(ev, calendarName) {
+      const calN = normText(calendarName);
+      const titleN = normText(ev.title);
+      const calIsExam = /examen|exam|convocatoria|recu/.test(calN);
+      const titleIsExam = /^(final|recu)\b/.test(titleN) || /(examen|exam|parcial|final|recuperacion|recu|convocatoria)/.test(titleN);
+      return calIsExam || titleIsExam;
+    }
+
+    function cleanSubjectName(title) {
+      return String(title || "")
+        .replace(/^(final|recu|recus|recup|recuperaci[oó]n|examen|exam|parcial|convocatoria)\s*(de|del|:|-|–)?\s*/i, "")
+        .trim() || title.trim();
+    }
+
+    function detectExamsFromEvents(events, calendarName) {
+      let added = 0;
+      let updated = 0;
+      const today = state.config.today;
+
+      if (!Array.isArray(state.examEvents)) state.examEvents = [];
+
+      // 1) Guardamos TODOS los exámenes (pasados y futuros) para el calendario/minimapa
+      const bySubject = new Map();
+
+      events.forEach(ev => {
+        if (!isExamEvent(ev, calendarName)) return;
+
+        const cleanName = cleanSubjectName(ev.title);
+        const cleanNorm = normText(cleanName);
+        if (!cleanNorm) return;
+
+        // Evitar duplicados exactos (misma fecha + mismo título)
+        const exists = state.examEvents.some(x =>
+          x.date === ev.date &&
+          x.time === (ev.start || "09:00") &&
+          normText(x.title) === normText(ev.title)
+        );
+        if (!exists) {
+          state.examEvents.push({
+            calendarId: ev.calendarId,
+            date: ev.date,
+            time: ev.start || "09:00",
+            title: ev.title,
+            subjectName: cleanName,
+            subjectNorm: cleanNorm
+          });
+        }
+
+        if (!bySubject.has(cleanNorm)) {
+          bySubject.set(cleanNorm, {name: cleanName, events: []});
+        }
+        bySubject.get(cleanNorm).events.push(ev);
+      });
+
+      // 2) En state.subjects metemos/actualizamos SOLO el próximo examen NO realizado (>= hoy)
+      bySubject.forEach(({name: cleanName, events: subjEvents}, cleanNorm) => {
+        const upcoming = subjEvents
+          .filter(e => e.date >= today)
+          .sort((a, b) => a.date.localeCompare(b.date))[0];
+
+        if (!upcoming) return; // Si todos los exámenes de esta asignatura ya pasaron, no la creamos en Asignaturas
+
+        let subj = state.subjects.find(s =>
+          normText(s.name) === cleanNorm ||
+          normText(s.short) === cleanNorm
+        );
+
+        if (subj) {
+          if (subj.examDate !== upcoming.date || subj.examTime !== (upcoming.start || "09:00")) {
+            subj.examDate = upcoming.date;
+            subj.examTime = upcoming.start || "09:00";
+            updated++;
+          }
+        } else {
+          let baseId = makeSubjectId(cleanName);
+          let id = baseId;
+          let idx = 2;
+          while (state.subjects.some(s => s.id === id)) {
+            id = `${baseId}${idx++}`;
+          }
+
+          const color = EXAM_PALETTE[state.subjects.length % EXAM_PALETTE.length];
+          state.subjects.push({
+            id,
+            name: cleanName,
+            short: cleanName.length > 14 ? cleanName.slice(0, 12) + "…" : cleanName,
+            level: 2,
+            weight: 2,
+            allocatedHours: 0,
+            budgetMin: 0,
+            fixedBudgetMin: null,
+            color,
+            examDate: upcoming.date,
+            examTime: upcoming.start || "09:00"
+          });
+          added++;
+        }
+      });
+
+      return {added, updated};
+    }
+
+    function renderConnectedCalendars() {
+      ensureCalendarsArray();
+      const el = document.getElementById("connectedCalendarsList");
+      if (!el) return;
+      if (state.calendars.length === 0) {
+        el.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);">No hay calendarios conectados todavía.</div>`;
+        return;
+      }
+      el.innerHTML = state.calendars.map(c => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);padding:8px 12px;border-radius:12px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="width:10px;height:10px;border-radius:50%;background:${c.color};flex-shrink:0;"></span>
+            <div style="min-width:0;">
+              <div style="font-size:0.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+              <div style="font-size:0.7rem;color:var(--text-muted);">${c.source === "file" ? "Archivo .ics" : "URL .ics"}</div>
+            </div>
+          </div>
+          <button class="mini-btn danger" onclick="removeConnectedCalendar('${c.id}')">Quitar</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeConnectedCalendar = function (calId) {
+      ensureCalendarsArray();
+      state.calendars = state.calendars.filter(c => c.id !== calId);
+      state.specificEvents = (state.specificEvents || []).filter(e => e.calendarId !== calId);
+      state.examEvents = (state.examEvents || []).filter(e => e.calendarId !== calId);
+      saveState("Calendario desconectado");
+      renderConnectedCalendars();
+    };
+
+    async function fetchTextWithCorsFallback(targetUrl) {
+      const proxies = [
+        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+        (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+      ];
+
+      let lastErr = null;
+      for (const makeUrl of proxies) {
+        try {
+          const resp = await fetch(makeUrl(targetUrl));
+          if (!resp.ok) {
+            lastErr = new Error(`HTTP ${resp.status}`);
+            continue;
+          }
+          const text = await resp.text();
+          // Verificamos que realmente sea un archivo .ics válido
+          if (text && text.includes("BEGIN:VCALENDAR")) {
+            return text;
+          }
+          lastErr = new Error("La respuesta no es un archivo .ics válido");
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Todos los proxies fallaron");
+    }
+
+    async function syncCalendarFromUrl(cal) {
+      const text = await fetchTextWithCorsFallback(cal.url);
+      const newEvents = parseICS(text, cal.name, cal.id);
+      state.specificEvents = (state.specificEvents || []).filter(e => e.calendarId !== cal.id);
+      state.specificEvents.push(...newEvents);
+
+      const ex = (typeof detectExamsFromEvents === "function")
+        ? detectExamsFromEvents(newEvents, cal.name)
+        : {added: 0, updated: 0};
+
+      return {count: newEvents.length, examsAdded: ex.added, examsUpdated: ex.updated};
+    }
+
+    document.getElementById("addCalUrlBtn")?.addEventListener("click", async () => {
+      ensureCalendarsArray();
+      const name = document.getElementById("calNameInput").value.trim() || "Google Calendar";
+      const color = document.getElementById("calColorInput").value || "#007aff";
+      const url = document.getElementById("calUrlInput").value.trim();
+      if (!url) {alert("Pega la URL .ics de tu Google Calendar."); return;}
+
+      const cal = {id: "cal-" + Date.now(), name, color, url, source: "url"};
+      state.calendars.push(cal);
+      document.getElementById("calNameInput").value = "";
+      document.getElementById("calUrlInput").value = "";
+
+      try {
+        const n = await syncCalendarFromUrl(cal);
+        saveState(`Sincronizados ${n} eventos de ${name}`);
+      } catch (err) {
+        saveState("Calendario guardado (si el navegador bloquea la URL por CORS, sube el archivo .ics)");
+      }
+      renderConnectedCalendars();
+    });
+
+    // En syncAllCalsBtn:
+    document.getElementById("syncAllCalsBtn")?.addEventListener("click", async () => {
+      ensureCalendarsArray();
+      const urlCals = state.calendars.filter(c => c.source === "url" && c.url);
+      if (urlCals.length === 0) {showToast("No hay URLs para sincronizar"); return;}
+      let total = 0;
+      let totalExams = 0;
+      for (const cal of urlCals) {
+        try {
+          const res = await syncCalendarFromUrl(cal);
+          total += res.count;
+          totalExams += res.examsAdded + res.examsUpdated;
+        } catch (e) {
+          console.error(`Error sincronizando ${cal.name}:`, e);
+          showToast(`Error en ${cal.name}: ${e.message}`);
+        }
+      }
+      const exMsg = totalExams ? ` · ${totalExams} examen(es) detectados` : "";
+      saveState(`Sincronización completa (${total} eventos${exMsg})`);
+    });
+
+    document.getElementById("icsFileInput")?.addEventListener("change", async (e) => {
+      ensureCalendarsArray();
+      const files = Array.from(e.target.files || []);
+      let total = 0;
+      let totalExamsAdded = 0;
+      let totalExamsUpdated = 0;
+
+      for (const file of files) {
+        const text = await file.text();
+        const calId = "cal-file-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+        const name = file.name.replace(/\.ics$/i, "");
+        state.calendars.push({id: calId, name, color: "#007aff", url: "", source: "file"});
+        const evs = parseICS(text, name, calId);
+        state.specificEvents.push(...evs);
+        total += evs.length;
+
+        const ex = detectExamsFromEvents(evs, name);
+        totalExamsAdded += ex.added;
+        totalExamsUpdated += ex.updated;
+      }
+
+      e.target.value = "";
+      const exMsg = (totalExamsAdded || totalExamsUpdated)
+        ? ` · ${totalExamsAdded} examen(es) detectados`
+        : "";
+      saveState(`Importados ${total} eventos${exMsg}`);
+      renderConnectedCalendars();
+    });
+
+    const THEME_KEY = "tecnun_theme_pref";
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const toggle = document.getElementById("darkModeToggle");
+      const label = document.getElementById("themeLabel");
+      const isDark = theme === "dark";
+      if (toggle) toggle.checked = isDark;
+      if (label) label.textContent = isDark ? "🌙 Modo oscuro" : "☀️ Modo claro";
+
+      // Sincronizar también con el iframe de Tests y simulacros
+      const frame = document.getElementById("testsFrame");
+      try {
+        if (frame && frame.contentDocument) {
+          frame.contentDocument.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (e) { }
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(savedTheme);
+
+    document.getElementById("darkModeToggle")?.addEventListener("change", (e) => {
+      const nextTheme = e.target.checked ? "dark" : "light";
+      localStorage.setItem(THEME_KEY, nextTheme);
+      applyTheme(nextTheme);
+    });
+
+    // Re-aplicar tema cuando termine de cargar el iframe de Tests
+    document.getElementById("testsFrame")?.addEventListener("load", () => {
+      applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    });
+
+    // Botón rojo: reiniciar todo (planificador, asignaturas, calendarios y exámenes)
+    document.getElementById("resetAllHardBtn")?.addEventListener("click", () => {
+      if (!confirm("¿Seguro que quieres reiniciar TODO?\nSe borrarán tareas, asignaturas, calendarios conectados y exámenes detectados.")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      state.calendars = [];
+      state.examEvents = [];
+      state.specificEvents = [];
+      state.weeklyFixed = [];
+      state.subjects = [];
+      state.tasks = [];
+      selectedDate = getSystemTodayISO();
+      const dObj = parseDate(selectedDate);
+      calendarYear = dObj.getFullYear();
+      calendarMonth = dObj.getMonth();
+      saveState("Todo reiniciado");
+      if (typeof renderConnectedCalendars === "function") renderConnectedCalendars();
+    });
+
+    const GCAL_CLIENT_ID = "167323715437-o2phmenblp9260urn99j9qti2t7481pf.apps.googleusercontent.com";
+    const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.readonly";
+
+    let gcalTokenClient = null;
+    let gcalAccessToken = localStorage.getItem("gcal_access_token") || null;
+
+    function initGoogleCalendarOAuth() {
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) {
+        setTimeout(initGoogleCalendarOAuth, 400);
+        return;
+      }
+      gcalTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GCAL_CLIENT_ID,
+        scope: GCAL_SCOPE,
+        callback: async (tokenResponse) => {
+          if (tokenResponse.error) {
+            showToast("Error al conectar con Google");
+            return;
+          }
+          gcalAccessToken = tokenResponse.access_token;
+          localStorage.setItem("gcal_access_token", gcalAccessToken);
+          updateGCalUI(true);
+          await syncAllGoogleCalendars();
+        }
+      });
+      if (gcalAccessToken) updateGCalUI(true);
+    }
+
+    function updateGCalUI(connected) {
+      const connectBtn = document.getElementById("gcalConnectBtn");
+      const syncBtn = document.getElementById("gcalSyncBtn");
+      const status = document.getElementById("gcalStatusText");
+      if (connectBtn) connectBtn.textContent = connected ? "🔄 Reconectar cuenta" : "🔗 Conectar Google Calendar";
+      if (syncBtn) syncBtn.style.display = connected ? "inline-flex" : "none";
+      if (status) {
+        status.textContent = connected
+          ? "Conectado a Google Calendar API. Pulsa 'Sincronizar ahora' para actualizar."
+          : "No conectado. Inicia sesión para sincronizar tus calendarios en tiempo real.";
+      }
+    }
+
+    function gcalDateToISO(dtObj) {
+      if (!dtObj) return null;
+      if (dtObj.date) return {date: dtObj.date, time: null, allDay: true};
+      const d = new Date(dtObj.dateTime);
+      const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      return {date, time, allDay: false};
+    }
+
+    async function syncAllGoogleCalendars() {
+      if (!gcalAccessToken) {
+        gcalTokenClient?.requestAccessToken({prompt: "consent"});
+        return;
+      }
+
+      const status = document.getElementById("gcalStatusText");
+      if (status) status.textContent = "Sincronizando calendarios desde Google...";
+
+      try {
+        // 1) Obtener la lista de todos tus calendarios
+        const listResp = await fetch("https://www.googleapis.com/calendar/v3/users/me/calendarList", {
+          headers: {Authorization: `Bearer ${gcalAccessToken}`}
+        });
+
+        if (listResp.status === 401) {
+          // El token ha caducado (dura ~1h): pedimos uno nuevo automáticamente
+          localStorage.removeItem("gcal_access_token");
+          gcalAccessToken = null;
+          gcalTokenClient?.requestAccessToken({prompt: ""});
+          return;
+        }
+        if (!listResp.ok) throw new Error(`HTTP ${listResp.status}`);
+
+        const listData = await listResp.json();
+        const calendars = listData.items || [];
+
+        // Rango de eventos: 1 mes antes de periodStart hasta 1 mes después de periodEnd
+        const rStart = parseDate(state.config.periodStart || "2026-01-01");
+        const rEnd = parseDate(state.config.periodEnd || "2027-12-31");
+        rStart.setDate(rStart.getDate() - 31);
+        rEnd.setDate(rEnd.getDate() + 31);
+        const timeMin = rStart.toISOString();
+        const timeMax = rEnd.toISOString();
+
+        // Limpiamos los eventos previos que vinieran de la API de Google
+        state.specificEvents = (state.specificEvents || []).filter(e => !String(e.calendarId || "").startsWith("gcal-"));
+        state.examEvents = (state.examEvents || []).filter(e => !String(e.calendarId || "").startsWith("gcal-"));
+        state.calendars = (state.calendars || []).filter(c => c.source !== "gcal");
+
+        let totalEvents = 0;
+        let totalExamsAdded = 0;
+        let totalExamsUpdated = 0;
+
+        // 2) Para cada calendario, pedimos sus eventos con singleEvents=true (¡Google ya expande las repeticiones!)
+        for (const cal of calendars) {
+          const calId = "gcal-" + cal.id;
+          const calName = cal.summaryOverride || cal.summary || "Calendario";
+          const calColor = cal.backgroundColor || "#007aff";
+
+          state.calendars.push({id: calId, name: calName, color: calColor, url: "", source: "gcal"});
+
+          const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events`
+            + `?singleEvents=true&orderBy=startTime&maxResults=2500`
+            + `&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
+
+          const evResp = await fetch(url, {
+            headers: {Authorization: `Bearer ${gcalAccessToken}`}
+          });
+          if (!evResp.ok) continue;
+
+          const evData = await evResp.json();
+          const items = evData.items || [];
+
+          const parsedEvents = items
+            .filter(item => item.status !== "cancelled")
+            .map(item => {
+              const s = gcalDateToISO(item.start);
+              const e = gcalDateToISO(item.end);
+              if (!s) return null;
+              const startStr = s.allDay ? state.config.wakeTime : (s.time || "09:00");
+              const endStr = (e && !e.allDay && e.time)
+                ? e.time
+                : (s.allDay ? state.config.sleepTime : fromMin(toMin(startStr) + 60));
+              return {
+                calendarId: calId,
+                date: s.date,
+                start: startStr,
+                end: endStr,
+                title: item.summary || "Evento",
+                location: item.location || calName,
+                travelBefore: 0,
+                travelAfter: 0
+              };
+            })
+            .filter(Boolean);
+
+          state.specificEvents.push(...parsedEvents);
+          totalEvents += parsedEvents.length;
+
+          // 3) Reutilizamos tu detector de Finales y Recus automáticamente
+          if (typeof detectExamsFromEvents === "function") {
+            const ex = detectExamsFromEvents(parsedEvents, calName);
+            totalExamsAdded += ex.added;
+            totalExamsUpdated += ex.updated;
+          }
+        }
+
+        const exMsg = (totalExamsAdded || totalExamsUpdated)
+          ? ` · ${totalExamsAdded} examen(es) nuevos`
+          : "";
+        if (status) {
+          status.textContent = `Última sincronización: ${new Date().toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"})} (${calendars.length} calendarios, ${totalEvents} eventos)`;
+        }
+        saveState(`Google Calendar sincronizado: ${totalEvents} eventos${exMsg}`);
+        if (typeof renderConnectedCalendars === "function") renderConnectedCalendars();
+      } catch (err) {
+        if (status) status.textContent = "Error al sincronizar. Prueba a reconectar tu cuenta.";
+        showToast("Error al sincronizar Google Calendar");
+      }
+    }
+
+    document.getElementById("gcalConnectBtn")?.addEventListener("click", () => {
+      gcalTokenClient?.requestAccessToken({prompt: "consent"});
+    });
+    document.getElementById("gcalSyncBtn")?.addEventListener("click", () => {
+      syncAllGoogleCalendars();
+    });
+
+    initGoogleCalendarOAuth();
+
+    function renderAll() {
+      syncPastExams(state, true);
+      renderConnectedCalendars();
+      renderHeader();
+      renderMinimap();
+      renderDay();
+      renderSubjects();
+      renderMissed();
+    }
+    renderAll();
+  </script>
+</body>
+
+</html>

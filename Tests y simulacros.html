@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tests y simulacros</title>
+  <style>
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --surface-2: rgba(120, 120, 128, 0.12);
+      --tx: #1c1c1e;
+      --mu: #8e8e93;
+      --bd: rgba(60, 60, 67, 0.12);
+      --ac: #007aff;
+      --ac-soft: rgba(0, 122, 255, 0.12);
+      --ok: #34c759;
+      --okb: rgba(52, 199, 89, 0.14);
+      --ko: #ff3b30;
+      --kob: rgba(255, 59, 48, 0.12);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.09);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #000000;
+        --card: #1c1c1e;
+        --surface-2: rgba(120, 120, 128, 0.24);
+        --tx: #ffffff;
+        --mu: #8e8e93;
+        --bd: rgba(255, 255, 255, 0.12);
+        --ac: #0a84ff;
+        --ac-soft: rgba(10, 132, 255, 0.2);
+        --ok: #30d158;
+        --okb: rgba(48, 209, 88, 0.18);
+        --ko: #ff453a;
+        --kob: rgba(255, 69, 58, 0.18);
+        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+        --shadow-float: 0 10px 32px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --card: #1c1c1e;
+      --surface-2: rgba(120, 120, 128, 0.24);
+      --tx: #ffffff;
+      --mu: #8e8e93;
+      --bd: rgba(255, 255, 255, 0.12);
+      --ac: #0a84ff;
+      --ac-soft: rgba(10, 132, 255, 0.2);
+      --ok: #30d158;
+      --okb: rgba(48, 209, 88, 0.18);
+      --ko: #ff453a;
+      --kob: rgba(255, 69, 58, 0.18);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-float: 0 10px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: transparent;
+      color: var(--tx);
+      font-family: var(--font);
+      font-size: 15.5px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.012em;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 8px 12px 100px;
+    }
+
+    /* Ocultar barra de scroll interna para que parezca nativo */
+    ::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+    }
+
+    /* Barra de navegación flotante estilo Apple (Segmented Control) */
+    nav {
+      display: flex;
+      gap: 5px;
+      margin: 4px 0 18px;
+      position: sticky;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 999px;
+      padding: 5px;
+      z-index: 20;
+      box-shadow: var(--shadow-float);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      nav {
+        background: rgba(28, 28, 30, 0.78);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    nav button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--mu);
+      box-shadow: none;
+    }
+
+    nav button.on {
+      background: var(--ac);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+    }
+
+    /* Botones e inputs */
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: var(--tx);
+    }
+
+    button {
+      background: var(--surface-2);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    button.p {
+      background: var(--ac);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.25);
+    }
+
+    button.d {
+      color: var(--ko);
+      background: var(--kob);
+    }
+
+    button:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    input[type=text],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type=text]:focus,
+    select:focus,
+    textarea:focus {
+      background: var(--card);
+      border-color: var(--ac);
+      box-shadow: 0 0 0 3px var(--ac-soft);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    /* Tarjetas flotantes estilo iOS */
+    .c {
+      background: var(--card);
+      border: none;
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.16rem;
+      font-weight: 700;
+      letter-spacing: -0.022em;
+    }
+
+    h3 {
+      margin: 14px 0 7px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .mu {
+      color: var(--mu);
+      font-size: 0.86rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row>* {
+      flex: 1 1 140px;
+    }
+
+    /* Árbol de clases y temas */
+    .tr label {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 12px;
+      transition: background 0.14s ease;
+    }
+
+    .tr label:hover {
+      background: var(--surface-2);
+    }
+
+    .tr input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--ac);
+      flex-shrink: 0;
+    }
+
+    .tr .t {
+      margin-left: 26px;
+    }
+
+    .tr .n {
+      margin-left: auto;
+      color: var(--mu);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .tr button {
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      flex: none;
+    }
+
+    /* Opciones de test y simulacro */
+    .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 8px 0;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1.5px solid transparent;
+      font-weight: 500;
+    }
+
+    .opt.ok {
+      background: var(--okb);
+      border-color: var(--ok);
+      color: var(--tx);
+    }
+
+    .opt.ko {
+      background: var(--kob);
+      border-color: var(--ko);
+      color: var(--tx);
+    }
+
+    .opt.sel {
+      background: var(--ac-soft);
+      border-color: var(--ac);
+    }
+
+    /* Caja de explicación y resultados */
+    .ex {
+      background: var(--surface-2);
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    /* Bloques de prompts */
+    pre {
+      white-space: pre-wrap;
+      background: var(--surface-2);
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      max-height: 220px;
+      overflow: auto;
+      margin: 8px 0 10px;
+      color: var(--tx);
+    }
+
+    /* Indicadores de preguntas en simulacro */
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 10px 0 14px;
+    }
+
+    .dots button {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      flex: none;
+    }
+
+    .dots .a {
+      background: var(--ac);
+      color: #ffffff;
+    }
+
+    /* Temporizador */
+    .tm {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--ac);
+      background: var(--ac-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      flex: none;
+    }
+
+    .g {
+      color: var(--ok);
+    }
+
+    .b {
+      color: var(--ko);
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <nav id="nav"></nav>
+    <div id="app"></div>
+  </main>
+  <script src="datos.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const uid = () => Math.random().toString(36).slice(2, 9);
+    const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let db = null; try { db = JSON.parse(localStorage.getItem('tq') || 'null') } catch (e) { }
+    db = db || (typeof DATOS_DEFECTO !== 'undefined' ? DATOS_DEFECTO : { f: [], sel: {} });
+    db.f = (db.f || []).map(f => ({ ...f, t: (f.t || []).map(t => ({ ...t, q: t.q || [] })) }));
+    db.sel = db.sel || {};
+    const save = () => { try { localStorage.setItem('tq', JSON.stringify(db)) } catch (e) { } };
+    let view = 'imp', msg = '', st = null, sim = null, tick = null;
+
+    const P_TEST = `Actúa como un profesor que prepara a alumnos para un examen. Te voy a pasar exámenes de otros años. Crea preguntas de tipo test basadas en ellos (mismo estilo, dificultad y enfoque), sin copiar enunciados literales y cubriendo todos los contenidos.
+
+Devuelve ÚNICAMENTE un JSON válido, sin texto antes ni después y sin bloques de código, con este formato:
+[
+  {"pregunta":"Enunciado","opciones":["Opción A","Opción B","Opción C","Opción D"],"correcta":0,"explicacion":"Por qué es correcta"}
+]
+Reglas: 4 opciones por pregunta; "correcta" es el índice de la opción correcta empezando en 0; solo una respuesta correcta; distractores plausibles; explicación breve.
+Número de preguntas: 60
+Tema: El que se está trabajando
+
+EXÁMENES DE OTROS AÑOS:
+En las fuentes del proyecto`;
+    const P_DEV = `Actúa como un profesor que prepara a alumnos para un examen. Te voy a pasar exámenes de otros años. Crea preguntas de desarrollo basadas en ellos (mismo estilo, dificultad y enfoque), sin copiar enunciados literales.
+
+Devuelve ÚNICAMENTE un JSON válido, sin texto antes ni después y sin bloques de código, con este formato:
+[
+  {"pregunta":"Enunciado","palabras_clave":["concepto 1","concepto 2","concepto 3","concepto 4"],"respuesta_modelo":"Respuesta completa de ejemplo"}
+]
+Reglas: entre 4 y 8 palabras clave por pregunta, en minúsculas y en singular (conceptos, términos técnicos, fórmulas o nombres que una respuesta correcta debe incluir); la respuesta modelo debe ser clara y completa.
+Número de preguntas: 20
+Tema: El que se está trabajando
+
+EXÁMENES DE OTROS AÑOS:
+En las fuentes del proyecto`;
+
+    function topics() { const r = []; db.f.forEach(f => f.t.forEach(t => { if (db.sel[t.id]) r.push(t) })); return r }
+    function pool(type) { const r = []; topics().forEach(t => t.q.forEach(q => { if (!type || q.type === type) r.push(q) })); return r }
+    const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+    function grade(q, txt) {
+      const full = norm(txt), w = full.split(/[^a-z0-9]+/).filter(Boolean), f = [], m = [];
+      (q.k || []).forEach(k => { const kn = norm(k).trim(); let ok; if (kn.includes(' ')) ok = full.includes(kn); else { const s = kn.length > 5 ? kn.slice(0, kn.length - 2) : kn; ok = w.some(x => x.startsWith(s)) } (ok ? f : m).push(k) });
+      return { f, m, r: (q.k || []).length ? f.length / q.k.length : 0 }
+    }
+
+    function nav() { $('#nav').innerHTML = [['imp', 'Importar'], ['est', 'Estudio'], ['sim', 'Simulacro']].map(([v, l]) => `<button class="${view === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('') }
+    function go(v) { view = v; msg = ''; if (v !== 'sim' && sim && !sim.done) { clearInterval(tick) } st = null; draw() }
+    function draw() { nav(); ({ imp: rImp, est: rEst, sim: rSim })[view]() }
+
+    /* IMPORTAR */
+    function rImp() {
+      const tree = db.f.length ? db.f.map(f => {
+        const all = f.t.length && f.t.every(t => db.sel[t.id]); const part = f.t.some(t => db.sel[t.id]);
+        return `<div><label><input type="checkbox" data-f="${f.id}" ${all ? 'checked' : ''} ${part && !all ? 'data-ind="1"' : ''}><b>${esc(f.name)}</b><span class="n">${f.t.reduce((a, t) => a + t.q.length, 0)} preg.</span><button class="d" data-df="${f.id}" title="Borrar clase">✕</button></label>
+${f.t.map(t => `<label class="t"><input type="checkbox" data-t="${t.id}" ${db.sel[t.id] ? 'checked' : ''}>${esc(t.name)}<span class="n">${t.q.filter(q => q.type === 'test').length} test · ${t.q.filter(q => q.type === 'dev').length} desarr.</span><button class="d" data-dt="${f.id}|${t.id}" title="Borrar tema">✕</button></label>`).join('')}</div>`
+      }).join('') : '<p class="mu">Todavía no hay preguntas. Importa las primeras más abajo.</p>';
+      $('#app').innerHTML = `<div class="c tr"><h2>Clases y temas</h2><p class="mu">Marca con el check lo que quieras en Estudio y Simulacro. Seleccionadas: <b>${pool('test').length}</b> de test y <b>${pool('dev').length}</b> de desarrollo.</p>${tree}</div>
+<div class="c"><h2>Importar preguntas</h2>
+<div class="row"><div><input type="text" id="cn" list="cl" placeholder="Clase (carpeta)"><datalist id="cl">${db.f.map(f => `<option value="${esc(f.name)}">`).join('')}</datalist></div>
+<div><input type="text" id="tn" list="tl" placeholder="Tema (subcarpeta)"><datalist id="tl">${db.f.flatMap(f => f.t.map(t => `<option value="${esc(t.name)}">`)).join('')}</datalist></div></div>
+<h3>Pega aquí el JSON que te ha devuelto la IA</h3><textarea id="js" placeholder='[{"pregunta":"...","opciones":["A","B","C","D"],"correcta":0}]'></textarea>
+<div class="row" style="margin-top:8px"><button class="p" id="imp">Importar</button></div><p id="ms" class="mu">${msg}</p></div>
+<div class="c"><h2>Prompts para la IA</h2><p class="mu">Copia el prompt, sustituye [N], [TEMA] y pega el texto de los exámenes de otros años. Funciona con Claude o con cualquier otra IA.</p>
+<h3>Preguntas tipo test</h3><pre>${esc(P_TEST)}</pre><button data-cp="0">Copiar prompt test</button>
+<h3>Preguntas de desarrollo</h3><pre>${esc(P_DEV)}</pre><button data-cp="1">Copiar prompt desarrollo</button></div>`;
+      document.querySelectorAll('[data-ind]').forEach(e => e.indeterminate = true)
+    }
+
+    function doImport() {
+      const cn = $('#cn').value.trim(), tn = $('#tn').value.trim(); let raw = $('#js').value.trim();
+      const say = m => { msg = m; $('#ms').innerHTML = m };
+      if (!cn || !tn) return say('<span class="b">Indica la clase y el tema.</span>');
+      raw = raw.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+      let d; try { d = JSON.parse(raw) } catch (e) { return say('<span class="b">El JSON no es válido. Pídele a la IA que devuelva solo el JSON.</span>') }
+      if (!Array.isArray(d)) d = d.preguntas || d.questions;
+      if (!Array.isArray(d)) return say('<span class="b">Se esperaba una lista de preguntas.</span>');
+      const qs = []; let bad = 0;
+      d.forEach(o => {
+        if (!o || !o.pregunta) { bad++; return }
+        if (Array.isArray(o.opciones) && o.opciones.length > 1) {
+          let c = o.correcta; if (typeof c === 'string') { c = /^[a-z]$/i.test(c.trim()) ? c.trim().toUpperCase().charCodeAt(0) - 65 : parseInt(c, 10) }
+          if (!(c >= 0 && c < o.opciones.length)) { bad++; return }
+          qs.push({ id: uid(), type: 'test', q: String(o.pregunta), o: o.opciones.map(String), c: c, e: o.explicacion || '' })
+        }
+        else if (Array.isArray(o.palabras_clave) && o.palabras_clave.length) { qs.push({ id: uid(), type: 'dev', q: String(o.pregunta), k: o.palabras_clave.map(String), m: o.respuesta_modelo || '' }) }
+        else bad++
+      });
+      if (!qs.length) return say('<span class="b">No se ha podido importar ninguna pregunta.</span>');
+      let f = db.f.find(x => norm(x.name) === norm(cn)); if (!f) { f = { id: uid(), name: cn, t: [] }; db.f.push(f) }
+      let t = f.t.find(x => norm(x.name) === norm(tn)); if (!t) { t = { id: uid(), name: tn, q: [] }; f.t.push(t) }
+      t.q.push(...qs); db.sel[t.id] = true; save();
+      msg = `<span class="g">Importadas ${qs.length} preguntas en ${esc(cn)} › ${esc(tn)}.</span>${bad ? ' Descartadas ' + bad + ' por formato incorrecto.' : ''}`; rImp()
+    }
+
+    /* ESTUDIO */
+    function rEst() {
+      const ft = st && st.ft || ''; const p = pool(ft);
+      if (!st) st = { ft: '', cur: null, ans: null, txt: '' };
+      const bar = `<div class="row" style="margin-bottom:12px"><button data-ft="" class="${!ft ? 'p' : ''}">Todas</button><button data-ft="test" class="${ft === 'test' ? 'p' : ''}">Solo test</button><button data-ft="dev" class="${ft === 'dev' ? 'p' : ''}">Solo desarrollo</button></div>`;
+      if (!p.length) { $('#app').innerHTML = bar + '<div class="c">No hay preguntas seleccionadas. Ve a <b>Importar</b> y marca clases o temas.</div>'; return }
+      if (!st.cur || !p.includes(st.cur)) { st.cur = p[Math.floor(Math.random() * p.length)]; st.ans = null; st.txt = ''; st.res = null }
+      const q = st.cur; let h;
+      if (q.type === 'test') { h = `<h2>${esc(q.q)}</h2>` + q.o.map((o, i) => { let c = 'opt'; if (st.ans !== null) { if (i === q.c) c += ' ok'; else if (i === st.ans) c += ' ko' } return `<button class="${c}" data-o="${i}" ${st.ans !== null ? 'disabled' : ''}>${String.fromCharCode(65 + i)}. ${esc(o)}</button>` }).join('') + (st.ans !== null && q.e ? `<div class="ex">${esc(q.e)}</div>` : '') }
+      else {
+        h = `<h2>${esc(q.q)}</h2><textarea id="tx" ${st.res ? 'disabled' : ''} placeholder="Escribe tu respuesta…">${esc(st.txt)}</textarea>`;
+        if (!st.res) h += `<div class="row" style="margin-top:8px"><button class="p" id="ck">Comprobar</button></div>`;
+        else { const r = st.res; h += `<div class="ex"><b class="${r.r >= .6 ? 'g' : 'b'}">${Math.round(r.r * 100)} % de palabras clave</b><br>Incluidas: ${r.f.map(esc).join(', ') || 'ninguna'}<br>Te faltan: ${r.m.map(esc).join(', ') || 'ninguna'}${q.m ? `<br><br><b>Respuesta modelo:</b> ${esc(q.m)}` : ''}</div>` }
+      }
+      $('#app').innerHTML = bar + `<div class="c">${h}<div class="row" style="margin-top:12px"><button class="p" id="nx">Siguiente pregunta al azar</button></div></div>`
+    }
+
+    /* SIMULACRO */
+    const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    function rSim() {
+      if (!sim) {
+        const nt = pool('test').length, nd = pool('dev').length;
+        $('#app').innerHTML = `<div class="c"><h2>Simulacro de examen</h2><p class="mu">Las preguntas salen al azar de lo que tengas marcado en Importar. Si hay menos preguntas de las que pide el examen, se usan las disponibles.</p>
+<button class="opt" data-s="test" ${nt ? '' : 'disabled'}><b>Examen tipo test</b><br><span class="mu">30 preguntas · 10 minutos (disponibles: ${nt})</span></button>
+<button class="opt" data-s="dev" ${nd ? '' : 'disabled'}><b>Examen de desarrollo</b><br><span class="mu">5 preguntas · 15 minutos (disponibles: ${nd})</span></button></div>`; return
+      }
+      if (sim.done) return rRes();
+      const q = sim.qs[sim.i];
+      const dots = sim.qs.map((_, i) => `<button data-j="${i}" class="${sim.ans[i] !== undefined && sim.ans[i] !== '' ? 'a' : ''}">${i + 1}</button>`).join('');
+      let b;
+      if (sim.mode === 'test') b = q.o.map((o, i) => `<button class="opt ${sim.ans[sim.i] === i ? 'sel' : ''}" data-so="${i}">${String.fromCharCode(65 + i)}. ${esc(o)}</button>`).join('');
+      else b = `<textarea id="tx" style="min-height:180px" placeholder="Desarrolla tu respuesta…">${esc(sim.ans[sim.i] || '')}</textarea>`;
+      $('#app').innerHTML = `<div class="c"><div class="row" style="justify-content:space-between"><span>Pregunta ${sim.i + 1} de ${sim.qs.length}</span><span class="tm" id="tm" style="text-align:right">${fmt(sim.left)}</span></div><div class="dots">${dots}</div><h2>${esc(q.q)}</h2>${b}
+<div class="row" style="margin-top:12px"><button id="pv" ${sim.i ? '' : 'disabled'}>Anterior</button><button id="nq" ${sim.i < sim.qs.length - 1 ? '' : 'disabled'}>Siguiente</button><button class="p" id="fin">Entregar</button></div></div>`
+    }
+    function startSim(mode) {
+      const n = mode === 'test' ? 30 : 5, qs = shuf(pool(mode)).slice(0, n);
+      sim = { mode, qs, ans: [], i: 0, left: (mode === 'test' ? 10 : 15) * 60, done: false };
+      clearInterval(tick); tick = setInterval(() => { sim.left--; const e = $('#tm'); if (e) e.textContent = fmt(sim.left); if (sim.left <= 0) finish() }, 1000); rSim()
+    }
+    function saveTx() { const e = $('#tx'); if (e && sim && sim.mode === 'dev') sim.ans[sim.i] = e.value }
+    function finish() { saveTx(); clearInterval(tick); sim.done = true; if (view === 'sim') rSim() }
+    function rRes() {
+      let ok = 0, items = '';
+      sim.qs.forEach((q, i) => {
+        const a = sim.ans[i];
+        if (sim.mode === 'test') { const g = a === q.c; if (g) ok++; items += `<div class="ex"><b>${i + 1}. ${esc(q.q)}</b><br>Tu respuesta: <span class="${g ? 'g' : 'b'}">${a === undefined ? 'sin responder' : esc(q.o[a])}</span>${g ? '' : `<br>Correcta: <span class="g">${esc(q.o[q.c])}</span>`}${q.e ? `<br><span class="mu">${esc(q.e)}</span>` : ''}</div>` }
+        else { const r = grade(q, a || ''); const g = r.r >= .6; if (g) ok++; items += `<div class="ex"><b>${i + 1}. ${esc(q.q)}</b><br><b class="${g ? 'g' : 'b'}">${Math.round(r.r * 100)} % de palabras clave</b> · Incluidas: ${r.f.map(esc).join(', ') || 'ninguna'} · Faltan: ${r.m.map(esc).join(', ') || 'ninguna'}${q.m ? `<br><span class="mu">Modelo: ${esc(q.m)}</span>` : ''}</div>` }
+      });
+      const pct = Math.round(ok / sim.qs.length * 100);
+      $('#app').innerHTML = `<div class="c"><h2>Resultado: ${ok} de ${sim.qs.length} (${pct} %)</h2><p class="mu">${sim.mode === 'dev' ? 'Una respuesta se da por buena si contiene al menos el 60 % de las palabras clave.' : 'Aprobado a partir del 50 %.'} Tiempo restante: ${fmt(Math.max(sim.left, 0))}</p><button class="p" id="rs">Nuevo simulacro</button></div>${items}`
+    }
+
+    document.addEventListener('click', e => {
+      const t = e.target.closest('button,input'); if (!t) return; const d = t.dataset;
+      if (d.v) return go(d.v);
+      if (t.id === 'imp') return doImport();
+      if (d.cp !== undefined) { const x = d.cp === '0' ? P_TEST : P_DEV; try { navigator.clipboard.writeText(x).then(() => t.textContent = '¡Copiado!') } catch (er) { } return }
+      if (d.df) { const f = db.f.find(x => x.id === d.df); if (f && confirm('¿Borrar la clase “' + f.name + '” y todas sus preguntas?')) { f.t.forEach(x => delete db.sel[x.id]); db.f = db.f.filter(x => x !== f); save(); rImp() } return }
+      if (d.dt) { const [a, b] = d.dt.split('|'), f = db.f.find(x => x.id === a); if (f && confirm('¿Borrar este tema y sus preguntas?')) { f.t = f.t.filter(x => x.id !== b); delete db.sel[b]; save(); rImp() } return }
+      if (d.ft !== undefined) { st = { ft: d.ft, cur: null }; return rEst() }
+      if (d.o !== undefined && st) { st.ans = +d.o; return rEst() }
+      if (t.id === 'ck') { st.txt = $('#tx').value; st.res = grade(st.cur, st.txt); return rEst() }
+      if (t.id === 'nx') { st.cur = null; return rEst() }
+      if (d.s) return startSim(d.s);
+      if (d.so !== undefined) { sim.ans[sim.i] = +d.so; return rSim() }
+      if (d.j !== undefined) { saveTx(); sim.i = +d.j; return rSim() }
+      if (t.id === 'pv') { saveTx(); sim.i--; return rSim() }
+      if (t.id === 'nq') { saveTx(); sim.i++; return rSim() }
+      if (t.id === 'fin') { if (confirm('¿Entregar el examen?')) finish(); return }
+      if (t.id === 'rs') { sim = null; return rSim() }
+    });
+    document.addEventListener('change', e => {
+      const t = e.target, d = t.dataset;
+      if (d.f) { const f = db.f.find(x => x.id === d.f); f.t.forEach(x => db.sel[x.id] = t.checked); save(); rImp() }
+      if (d.t) { db.sel[d.t] = t.checked; save(); rImp() }
+    });
+    draw();
+  </script>
+</body>
+
+</html>
