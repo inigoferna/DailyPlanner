@@ -2,6 +2,7 @@
 <html lang="es">
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <head>
   <meta charset="UTF-8" />
@@ -1411,6 +1412,33 @@
   <div id="view-data" style="display:none; padding: 14px 16px;">
     <div class="section-label"><span>Ajustes</span></div>
 
+    <!-- Cuenta de usuario (Supabase Auth + Nube) -->
+    <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <span class="setting-row-label" id="authStatusLabel">👤 Sin iniciar sesión (solo local)</span>
+        <button class="btn-secondary" id="authLogoutBtn"
+          style="display:none; padding: 6px 12px; font-size: 0.8rem;">Cerrar sesión</button>
+      </div>
+
+      <div id="authFormBox" style="display: flex; flex-direction: column; gap: 8px;">
+        <input type="email" id="authEmail" placeholder="Correo electrónico"
+          style="padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);" />
+        <input type="password" id="authPassword" placeholder="Contraseña (mín. 6 caracteres)"
+          style="padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);" />
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-primary" id="authLoginBtn" style="flex: 1;">Iniciar sesión</button>
+          <button class="btn-secondary" id="authSignupBtn" style="flex: 1;">Crear cuenta</button>
+        </div>
+      </div>
+
+      <div id="authSyncBox"
+        style="display: none; font-size: 0.78rem; color: var(--text-muted); justify-content: space-between; align-items: center;">
+        <span id="cloudSyncText">☁️ Sincronizado en la nube</span>
+        <button class="btn-secondary" id="forceCloudPullBtn" style="padding: 4px 10px; font-size: 0.75rem;">🔄 Recargar
+          nube</button>
+      </div>
+    </div>
+
     <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
       <div class="btn-row" style="margin-bottom:6px;">
         <button class="btn-primary" id="gcalConnectBtn">🔗 Conectar Google Calendar</button>
@@ -1728,10 +1756,10 @@
       const free = [];
       let cursor = wake;
       blocks.forEach(b => {
-        if (b.startM > cursor && b.startM - cursor >= 30) free.push({startM: cursor, endM: b.startM});
+        if (b.startM > cursor && b.startM - cursor >= 30) free.push({ startM: cursor, endM: b.startM });
         cursor = Math.max(cursor, b.endM);
       });
-      if (sleep - cursor >= 30) free.push({startM: cursor, endM: sleep});
+      if (sleep - cursor >= 30) free.push({ startM: cursor, endM: sleep });
       return free;
     }
 
@@ -1758,8 +1786,8 @@
     }
 
     function normalizeTask(t) {
-      const typeMap = {"teoría": "teoria", "examen": "examen_anterior", "resumen": "formulas"};
-      const statusMap = {"missed": "skipped"};
+      const typeMap = { "teoría": "teoria", "examen": "examen_anterior", "resumen": "formulas" };
+      const statusMap = { "missed": "skipped" };
       return {
         id: t.id || ("t-" + Math.random().toString(36).slice(2, 8)),
         date: isValidISO(t.date) ? t.date : null,
@@ -1806,14 +1834,14 @@
         loaded.tasks = [];
       }
       syncPastExams(loaded, true);
-      try {localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));} catch (e) { }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (e) { }
       return loaded;
     }
 
     function saveState(msg) {
       state.tasks = state.tasks.map(normalizeTask);
       syncPastExams(state, true);
-      try {localStorage.setItem(STORAGE_KEY, JSON.stringify(state));} catch (e) { }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { }
       if (msg) showToast(msg);
       renderAll();
     }
@@ -1834,7 +1862,7 @@
     }
 
     function getSubject(id) {
-      return state.subjects.find(s => s.id === id) || {id, name: id, short: id, level: 1, budgetMin: 0, fixedBudgetMin: null, color: "#0969da"};
+      return state.subjects.find(s => s.id === id) || { id, name: id, short: id, level: 1, budgetMin: 0, fixedBudgetMin: null, color: "#0969da" };
     }
 
     function getOccupiedBlocks(dateIso) {
@@ -1896,15 +1924,15 @@
 
       const missedCount = state.tasks.filter(t => isBacklogTask(t, today)).length;
       const badge = document.getElementById("missedBadge");
-      if (missedCount > 0) {badge.style.display = "inline-block"; badge.textContent = missedCount;}
-      else {badge.style.display = "none";}
+      if (missedCount > 0) { badge.style.display = "inline-block"; badge.textContent = missedCount; }
+      else { badge.style.display = "none"; }
     }
 
     function renderMinimap() {
       const today = state.config.today;
       const grid = document.getElementById("minimapGrid");
       const monthDate = new Date(calendarYear, calendarMonth, 1);
-      const monthName = monthDate.toLocaleDateString("es-ES", {month: "long", year: "numeric"});
+      const monthName = monthDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
       document.getElementById("minimapMonthLabel").textContent = monthName;
 
       if (!showMinimap) {
@@ -1954,7 +1982,7 @@
       <div class="mm-dots">${dotsHtml}</div>
       <span class="mm-load">${exams.length ? "EX" : isHoliday ? "FEST" : mins > 0 ? (mins / 60).toFixed(1) + "h" : ""}</span>
     `;
-        cell.onclick = () => {selectedDate = iso; renderAll();};
+        cell.onclick = () => { selectedDate = iso; renderAll(); };
         grid.appendChild(cell);
       }
     }
@@ -1963,7 +1991,7 @@
       const today = state.config.today;
       const isPastDay = selectedDate < today;
       const dObj = parseDate(selectedDate);
-      const fmt = dObj.toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+      const fmt = dObj.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       const titleEl = document.getElementById("currentDateTitle");
       titleEl.textContent = fmt;
       titleEl.classList.toggle("past-title", isPastDay);
@@ -2028,8 +2056,8 @@
     </div>
   `;
 
-      const fixedBlocks = getOccupiedBlocks(selectedDate).map(b => ({kind: "block", sortM: b.startM, data: b}));
-      const dayTasks = state.tasks.filter(t => t.date === selectedDate).map(t => ({kind: "task", sortM: t.startTime ? toMin(t.startTime) : 9999, data: t}));
+      const fixedBlocks = getOccupiedBlocks(selectedDate).map(b => ({ kind: "block", sortM: b.startM, data: b }));
+      const dayTasks = state.tasks.filter(t => t.date === selectedDate).map(t => ({ kind: "task", sortM: t.startTime ? toMin(t.startTime) : 9999, data: t }));
       const timeline = [...fixedBlocks, ...dayTasks].sort((a, b) => a.sortM - b.sortM);
 
       html += `<div class="section-label"><span>Agenda y tareas del día (${dayTasks.length})</span></div>`;
@@ -2324,12 +2352,12 @@
       const description = document.getElementById("taskDescInput").value.trim();
       const startTime = document.getElementById("taskStartInput").value || null;
       const durationMin = Number(document.getElementById("taskDurInput").value || 60);
-      if (!description) {alert("Escribe una descripción concreta."); return;}
+      if (!description) { alert("Escribe una descripción concreta."); return; }
       if (id) {
         const t = state.tasks.find(x => x.id === id);
-        if (t) Object.assign(t, {date, subjectId, type, description, startTime, durationMin, status: "pending"});
+        if (t) Object.assign(t, { date, subjectId, type, description, startTime, durationMin, status: "pending" });
       } else {
-        state.tasks.push({id: "t-" + Date.now(), date, subjectId, type, description, startTime, durationMin, status: "pending"});
+        state.tasks.push({ id: "t-" + Date.now(), date, subjectId, type, description, startTime, durationMin, status: "pending" });
       }
       if (date) {
         selectedDate = date;
@@ -2357,12 +2385,12 @@
     };
     document.getElementById("prevMonthBtn").onclick = () => {
       calendarMonth--;
-      if (calendarMonth < 0) {calendarMonth = 11; calendarYear--;}
+      if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
       renderMinimap();
     };
     document.getElementById("nextMonthBtn").onclick = () => {
       calendarMonth++;
-      if (calendarMonth > 11) {calendarMonth = 0; calendarYear++;}
+      if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
       renderMinimap();
     };
     document.getElementById("goTodayBtn").onclick = () => {
@@ -2396,11 +2424,11 @@
 
     document.getElementById("copyJsonBtn").onclick = async () => {
       const jsonStr = JSON.stringify(state, null, 2);
-      try {await navigator.clipboard.writeText(jsonStr); showToast("JSON copiado");}
-      catch (e) {document.getElementById("importTextarea").value = jsonStr; showToast("JSON volcado en el cuadro");}
+      try { await navigator.clipboard.writeText(jsonStr); showToast("JSON copiado"); }
+      catch (e) { document.getElementById("importTextarea").value = jsonStr; showToast("JSON volcado en el cuadro"); }
     };
     document.getElementById("downloadJsonBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], {type: "application/json"});
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `tecnun_plan_${state.config.today}.json`;
@@ -2412,7 +2440,7 @@
       try {
         raw = raw.replace(/^const\s+DATA\s*=\s*/, "").replace(/;\s*$/, "");
         let parsed;
-        try {parsed = JSON.parse(raw);} catch (_) {parsed = Function('"use strict";return (' + raw + ')')();}
+        try { parsed = JSON.parse(raw); } catch (_) { parsed = Function('"use strict";return (' + raw + ')')(); }
         if (Array.isArray(parsed)) {
           const incoming = parsed.map(normalizeTask);
           const existingIds = new Set(state.tasks.map(t => t.id));
@@ -2428,7 +2456,7 @@
         parsed.tasks = parsed.tasks.map(normalizeTask);
         state = parsed;
         saveState("Plan actualizado");
-      } catch (err) {alert("Error: " + err.message);}
+      } catch (err) { alert("Error: " + err.message); }
     };
     document.getElementById("resetDefaultBtn").onclick = () => {
       if (confirm("¿Seguro que quieres restaurar el plan base vacío?")) {
@@ -2468,7 +2496,7 @@
       }
       const date = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
       const time = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
-      return {date, time, allDay: false};
+      return { date, time, allDay: false };
     }
 
     function parseICSDate(val) {
@@ -2491,7 +2519,7 @@
         : new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
       const date = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
       const time = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
-      return {date, time, allDay: false, jsDate: dt};
+      return { date, time, allDay: false, jsDate: dt };
     }
 
     function toISOFromJS(d) {
@@ -2510,7 +2538,7 @@
       rangeStart.setDate(rangeStart.getDate() - 31);
       rangeEnd.setDate(rangeEnd.getDate() + 31);
 
-      const DAY_MAP = {SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6};
+      const DAY_MAP = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 
       blocks.forEach(block => {
         const getField = (name) => {
@@ -2589,14 +2617,14 @@
 
           if (freq === "DAILY") {
             if (inRange && !exdates.has(iso)) {
-              events.push({calendarId, date: iso, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0});
+              events.push({ calendarId, date: iso, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0 });
             }
             generated++;
             cursor.setDate(cursor.getDate() + interval);
           } else if (freq === "WEEKLY") {
             if (byDays.includes(cursor.getDay())) {
               if (inRange && !exdates.has(iso)) {
-                events.push({calendarId, date: iso, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0});
+                events.push({ calendarId, date: iso, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0 });
               }
               generated++;
             }
@@ -2608,7 +2636,7 @@
           } else {
             // Otros (MONTHLY/YEARLY): añadimos al menos la fecha base
             if (inRange && !exdates.has(dtStart.date)) {
-              events.push({calendarId, date: dtStart.date, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0});
+              events.push({ calendarId, date: dtStart.date, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0 });
             }
             break;
           }
@@ -2691,13 +2719,13 @@
         }
 
         if (!bySubject.has(cleanNorm)) {
-          bySubject.set(cleanNorm, {name: cleanName, events: []});
+          bySubject.set(cleanNorm, { name: cleanName, events: [] });
         }
         bySubject.get(cleanNorm).events.push(ev);
       });
 
       // 2) En state.subjects metemos/actualizamos SOLO el próximo examen NO realizado (>= hoy)
-      bySubject.forEach(({name: cleanName, events: subjEvents}, cleanNorm) => {
+      bySubject.forEach(({ name: cleanName, events: subjEvents }, cleanNorm) => {
         const upcoming = subjEvents
           .filter(e => e.date >= today)
           .sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -2741,7 +2769,7 @@
         }
       });
 
-      return {added, updated};
+      return { added, updated };
     }
 
     function renderConnectedCalendars() {
@@ -2811,9 +2839,9 @@
 
       const ex = (typeof detectExamsFromEvents === "function")
         ? detectExamsFromEvents(newEvents, cal.name)
-        : {added: 0, updated: 0};
+        : { added: 0, updated: 0 };
 
-      return {count: newEvents.length, examsAdded: ex.added, examsUpdated: ex.updated};
+      return { count: newEvents.length, examsAdded: ex.added, examsUpdated: ex.updated };
     }
 
     document.getElementById("addCalUrlBtn")?.addEventListener("click", async () => {
@@ -2821,9 +2849,9 @@
       const name = document.getElementById("calNameInput").value.trim() || "Google Calendar";
       const color = document.getElementById("calColorInput").value || "#007aff";
       const url = document.getElementById("calUrlInput").value.trim();
-      if (!url) {alert("Pega la URL .ics de tu Google Calendar."); return;}
+      if (!url) { alert("Pega la URL .ics de tu Google Calendar."); return; }
 
-      const cal = {id: "cal-" + Date.now(), name, color, url, source: "url"};
+      const cal = { id: "cal-" + Date.now(), name, color, url, source: "url" };
       state.calendars.push(cal);
       document.getElementById("calNameInput").value = "";
       document.getElementById("calUrlInput").value = "";
@@ -2841,7 +2869,7 @@
     document.getElementById("syncAllCalsBtn")?.addEventListener("click", async () => {
       ensureCalendarsArray();
       const urlCals = state.calendars.filter(c => c.source === "url" && c.url);
-      if (urlCals.length === 0) {showToast("No hay URLs para sincronizar"); return;}
+      if (urlCals.length === 0) { showToast("No hay URLs para sincronizar"); return; }
       let total = 0;
       let totalExams = 0;
       for (const cal of urlCals) {
@@ -2869,7 +2897,7 @@
         const text = await file.text();
         const calId = "cal-file-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
         const name = file.name.replace(/\.ics$/i, "");
-        state.calendars.push({id: calId, name, color: "#007aff", url: "", source: "file"});
+        state.calendars.push({ id: calId, name, color: "#007aff", url: "", source: "file" });
         const evs = parseICS(text, name, calId);
         state.specificEvents.push(...evs);
         total += evs.length;
@@ -2982,16 +3010,16 @@
 
     function gcalDateToISO(dtObj) {
       if (!dtObj) return null;
-      if (dtObj.date) return {date: dtObj.date, time: null, allDay: true};
+      if (dtObj.date) return { date: dtObj.date, time: null, allDay: true };
       const d = new Date(dtObj.dateTime);
       const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-      return {date, time, allDay: false};
+      return { date, time, allDay: false };
     }
 
     async function syncAllGoogleCalendars() {
       if (!gcalAccessToken) {
-        gcalTokenClient?.requestAccessToken({prompt: "consent"});
+        gcalTokenClient?.requestAccessToken({ prompt: "consent" });
         return;
       }
 
@@ -3001,14 +3029,14 @@
       try {
         // 1) Obtener la lista de todos tus calendarios
         const listResp = await fetch("https://www.googleapis.com/calendar/v3/users/me/calendarList", {
-          headers: {Authorization: `Bearer ${gcalAccessToken}`}
+          headers: { Authorization: `Bearer ${gcalAccessToken}` }
         });
 
         if (listResp.status === 401) {
           // El token ha caducado (dura ~1h): pedimos uno nuevo automáticamente
           localStorage.removeItem("gcal_access_token");
           gcalAccessToken = null;
-          gcalTokenClient?.requestAccessToken({prompt: ""});
+          gcalTokenClient?.requestAccessToken({ prompt: "" });
           return;
         }
         if (!listResp.ok) throw new Error(`HTTP ${listResp.status}`);
@@ -3039,14 +3067,14 @@
           const calName = cal.summaryOverride || cal.summary || "Calendario";
           const calColor = cal.backgroundColor || "#007aff";
 
-          state.calendars.push({id: calId, name: calName, color: calColor, url: "", source: "gcal"});
+          state.calendars.push({ id: calId, name: calName, color: calColor, url: "", source: "gcal" });
 
           const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events`
             + `?singleEvents=true&orderBy=startTime&maxResults=2500`
             + `&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
 
           const evResp = await fetch(url, {
-            headers: {Authorization: `Bearer ${gcalAccessToken}`}
+            headers: { Authorization: `Bearer ${gcalAccessToken}` }
           });
           if (!evResp.ok) continue;
 
@@ -3091,7 +3119,7 @@
           ? ` · ${totalExamsAdded} examen(es) nuevos`
           : "";
         if (status) {
-          status.textContent = `Última sincronización: ${new Date().toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"})} (${calendars.length} calendarios, ${totalEvents} eventos)`;
+          status.textContent = `Última sincronización: ${new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })} (${calendars.length} calendarios, ${totalEvents} eventos)`;
         }
         saveState(`Google Calendar sincronizado: ${totalEvents} eventos${exMsg}`);
         if (typeof renderConnectedCalendars === "function") renderConnectedCalendars();
@@ -3102,13 +3130,179 @@
     }
 
     document.getElementById("gcalConnectBtn")?.addEventListener("click", () => {
-      gcalTokenClient?.requestAccessToken({prompt: "consent"});
+      gcalTokenClient?.requestAccessToken({ prompt: "consent" });
     });
     document.getElementById("gcalSyncBtn")?.addEventListener("click", () => {
       syncAllGoogleCalendars();
     });
 
     initGoogleCalendarOAuth();
+    const SUPABASE_URL = "https://kamdgpsxeabtobiofjee.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_GGFu50U8De18dU9LG2idpw_ZjW95-mP"; // <-- pega aquí tu sb_publishable_...
+
+    const sb = (typeof supabase !== "undefined")
+      ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    let currentUser = null;
+    let cloudSaveTimer = null;
+
+    function updateAuthUI(user) {
+      currentUser = user;
+      const statusLabel = document.getElementById("authStatusLabel");
+      const formBox = document.getElementById("authFormBox");
+      const logoutBtn = document.getElementById("authLogoutBtn");
+      const syncBox = document.getElementById("authSyncBox");
+
+      if (user) {
+        if (statusLabel) statusLabel.textContent = `👤 ${user.email}`;
+        if (formBox) formBox.style.display = "none";
+        if (logoutBtn) logoutBtn.style.display = "inline-flex";
+        if (syncBox) syncBox.style.display = "flex";
+      } else {
+        if (statusLabel) statusLabel.textContent = "👤 Sin iniciar sesión (solo local)";
+        if (formBox) formBox.style.display = "flex";
+        if (logoutBtn) logoutBtn.style.display = "none";
+        if (syncBox) syncBox.style.display = "none";
+      }
+    }
+
+    // Descargar los datos del usuario desde Supabase
+    async function loadFromCloud() {
+      if (!sb || !currentUser) return;
+      const syncText = document.getElementById("cloudSyncText");
+      if (syncText) syncText.textContent = "⏳ Descargando datos...";
+
+      const { data, error } = await sb
+        .from("user_data")
+        .select("state, tests")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Error al leer Supabase:", error);
+        if (syncText) syncText.textContent = "⚠️ Error al sincronizar";
+        return;
+      }
+
+      if (data && data.state && Object.keys(data.state).length > 0) {
+        state = data.state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (data.tests) {
+          localStorage.setItem("tecnun_tests_data", JSON.stringify(data.tests));
+        }
+        renderAll();
+        if (typeof renderConnectedCalendars === "function") renderConnectedCalendars();
+        if (syncText) syncText.textContent = `☁️ Actualizado ${new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
+        showToast("Datos cargados desde tu cuenta");
+      } else {
+        // Primera vez: subimos lo que tenga actualmente en local
+        await pushToCloud();
+      }
+    }
+
+    // Subir los datos del usuario a Supabase (con debounce de 1 segundo)
+    async function pushToCloud() {
+      if (!sb || !currentUser) return;
+      const syncText = document.getElementById("cloudSyncText");
+      if (syncText) syncText.textContent = "⏳ Guardando...";
+
+      let testsData = [];
+      try {
+        testsData = JSON.parse(localStorage.getItem("tecnun_tests_data") || "[]");
+      } catch (e) { }
+
+      const { error } = await sb
+        .from("user_data")
+        .upsert({
+          user_id: currentUser.id,
+          state: state,
+          tests: testsData,
+          updated_at: new Date().toISOString()
+        });
+
+      if (error) {
+        console.error("Error al guardar en Supabase:", error);
+        if (syncText) syncText.textContent = "⚠️ Error al guardar";
+        return;
+      }
+      if (syncText) syncText.textContent = `☁️ Guardado ${new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function scheduleCloudSave() {
+      if (!currentUser) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(pushToCloud, 1000);
+    }
+
+    // Envolver saveState() existente para que también guarde en Supabase automáticamente
+    if (typeof saveState === "function") {
+      const _origSaveState = saveState;
+      saveState = function (msg) {
+        _origSaveState(msg);
+        scheduleCloudSave();
+      };
+    }
+
+    // Botón: Iniciar sesión
+    document.getElementById("authLoginBtn")?.addEventListener("click", async () => {
+      const email = document.getElementById("authEmail")?.value.trim();
+      const password = document.getElementById("authPassword")?.value;
+      if (!email || !password) { showToast("Introduce correo y contraseña"); return; }
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast("Error: " + error.message);
+        return;
+      }
+      updateAuthUI(data.user);
+      await loadFromCloud();
+    });
+
+    // Botón: Crear cuenta
+    document.getElementById("authSignupBtn")?.addEventListener("click", async () => {
+      const email = document.getElementById("authEmail")?.value.trim();
+      const password = document.getElementById("authPassword")?.value;
+      if (!email || !password || password.length < 6) {
+        showToast("Usa un correo válido y contraseña de al menos 6 caracteres");
+        return;
+      }
+
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) {
+        showToast("Error: " + error.message);
+        return;
+      }
+      if (data.session) {
+        updateAuthUI(data.user);
+        await pushToCloud();
+        showToast("Cuenta creada y datos guardados");
+      } else {
+        showToast("Cuenta creada. Revisa tu correo para confirmarla.");
+      }
+    });
+
+    // Botón: Cerrar sesión
+    document.getElementById("authLogoutBtn")?.addEventListener("click", async () => {
+      await sb.auth.signOut();
+      updateAuthUI(null);
+      showToast("Sesión cerrada");
+    });
+
+    // Botón: Recargar desde la nube manualmente
+    document.getElementById("forceCloudPullBtn")?.addEventListener("click", () => {
+      loadFromCloud();
+    });
+
+    // Comprobar si ya hay sesión iniciada al abrir la página
+    (async () => {
+      if (!sb) return;
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        updateAuthUI(session.user);
+        await loadFromCloud();
+      }
+    })();
 
     function renderAll() {
       syncPastExams(state, true);
