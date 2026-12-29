@@ -91,13 +91,11 @@
       padding: 8px 12px 100px;
     }
 
-    /* Ocultar barra de scroll interna para que parezca nativo */
     ::-webkit-scrollbar {
       width: 0px;
       height: 0px;
     }
 
-    /* Barra de navegación flotante estilo Apple (Segmented Control) */
     nav {
       display: flex;
       gap: 5px;
@@ -139,7 +137,6 @@
       box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
     }
 
-    /* Botones e inputs */
     button,
     input,
     select,
@@ -206,7 +203,6 @@
       resize: vertical;
     }
 
-    /* Tarjetas flotantes estilo iOS */
     .c {
       background: var(--card);
       border: none;
@@ -246,7 +242,6 @@
       flex: 1 1 140px;
     }
 
-    /* Árbol de clases y temas */
     .tr label {
       display: flex;
       gap: 10px;
@@ -284,7 +279,6 @@
       flex: none;
     }
 
-    /* Opciones de test y simulacro */
     .opt {
       display: block;
       width: 100%;
@@ -314,7 +308,6 @@
       border-color: var(--ac);
     }
 
-    /* Caja de explicación y resultados */
     .ex {
       background: var(--surface-2);
       border-radius: 16px;
@@ -323,7 +316,6 @@
       font-size: 0.9rem;
     }
 
-    /* Bloques de prompts */
     pre {
       white-space: pre-wrap;
       background: var(--surface-2);
@@ -338,7 +330,6 @@
       color: var(--tx);
     }
 
-    /* Indicadores de preguntas en simulacro */
     .dots {
       display: flex;
       flex-wrap: wrap;
@@ -358,7 +349,6 @@
       color: #ffffff;
     }
 
-    /* Temporizador */
     .tm {
       font-variant-numeric: tabular-nums;
       font-weight: 700;
@@ -435,7 +425,6 @@ En las fuentes del proyecto`;
     function go(v) { view = v; msg = ''; if (v !== 'sim' && sim && !sim.done) { clearInterval(tick) } st = null; draw() }
     function draw() { nav(); ({ imp: rImp, est: rEst, sim: rSim })[view]() }
 
-    /* IMPORTAR */
     function rImp() {
       const tree = db.f.length ? db.f.map(f => {
         const all = f.t.length && f.t.every(t => db.sel[t.id]); const part = f.t.some(t => db.sel[t.id]);
@@ -480,7 +469,6 @@ ${f.t.map(t => `<label class="t"><input type="checkbox" data-t="${t.id}" ${db.se
       msg = `<span class="g">Importadas ${qs.length} preguntas en ${esc(cn)} › ${esc(tn)}.</span>${bad ? ' Descartadas ' + bad + ' por formato incorrecto.' : ''}`; rImp()
     }
 
-    /* ESTUDIO */
     function rEst() {
       const ft = st && st.ft || ''; const p = pool(ft);
       if (!st) st = { ft: '', cur: null, ans: null, txt: '' };
@@ -497,7 +485,6 @@ ${f.t.map(t => `<label class="t"><input type="checkbox" data-t="${t.id}" ${db.se
       $('#app').innerHTML = bar + `<div class="c">${h}<div class="row" style="margin-top:12px"><button class="p" id="nx">Siguiente pregunta al azar</button></div></div>`
     }
 
-    /* SIMULACRO */
     const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     function rSim() {
       if (!sim) {

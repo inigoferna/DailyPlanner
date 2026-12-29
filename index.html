@@ -30,9 +30,6 @@
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, sans-serif;
     }
 
-    /* =========================================
-   MODO OSCURO (activado por data-theme="dark")
-   ========================================= */
     :root[data-theme="dark"] {
       --bg: #000000;
       --surface: #1c1c1e;
@@ -89,9 +86,6 @@
       background: rgba(44, 44, 46, 0.9);
     }
 
-    /* =========================================
-   OPCIONES POR DEFECTO (SWITCH iOS + BOTÓN ROJO)
-   ========================================= */
     .setting-row {
       display: flex;
       align-items: center;
@@ -113,7 +107,6 @@
       gap: 8px;
     }
 
-    /* Slider estilo iOS */
     .ios-switch {
       position: relative;
       display: inline-block;
@@ -158,7 +151,6 @@
       transform: translateX(20px);
     }
 
-    /* Botón rojo de reinicio total */
     .btn-danger-full {
       background: var(--danger);
       color: #ffffff;
@@ -199,7 +191,6 @@
       letter-spacing: -0.012em;
     }
 
-    /* Cabecera flotante estilo Apple */
     header {
       position: sticky;
       top: 10px;
@@ -296,7 +287,6 @@
       background: var(--success);
     }
 
-    /* Navegador de días */
     .day-nav {
       display: flex;
       align-items: center;
@@ -370,7 +360,6 @@
       opacity: 0.8;
     }
 
-    /* Mini-mapa estilo Calendario iOS */
     .minimap-toggle-bar {
       padding: 0 18px 8px;
       display: flex;
@@ -477,12 +466,10 @@
       font-weight: 600;
     }
 
-    /* Contenedor principal */
     main {
       padding: 0 12px;
     }
 
-    /* Banners flotantes */
     .banner {
       border-radius: var(--radius);
       padding: 14px 16px;
@@ -513,7 +500,6 @@
       color: var(--text-muted);
     }
 
-    /* Checklist dentro de Día de Examen */
     .checklist {
       margin-top: 10px;
       display: grid;
@@ -544,7 +530,6 @@
       color: var(--text-muted);
     }
 
-    /* Huecos libres */
     .free-slots-box {
       background: var(--surface);
       border: none;
@@ -582,7 +567,6 @@
       font-weight: 600;
     }
 
-    /* Agenda y Tarjetas */
     .timeline-list {
       display: flex;
       flex-direction: column;
@@ -630,7 +614,6 @@
       color: var(--text-muted);
     }
 
-    /* Tarjeta de Tarea */
     .task-card {
       background: var(--surface);
       border: none;
@@ -760,7 +743,6 @@
       color: #ffffff;
     }
 
-    /* Estado vacío */
     .empty-box {
       text-align: center;
       padding: 30px 18px;
@@ -771,7 +753,6 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* Vistas de Asignaturas y Datos */
     .card {
       background: var(--surface);
       border: none;
@@ -822,7 +803,6 @@
       margin-top: 7px;
     }
 
-    /* Barra de navegación flotante estilo iOS 18 / 26 */
     nav.bottom-nav {
       position: fixed;
       bottom: 14px;
@@ -884,7 +864,6 @@
       font-weight: 700;
     }
 
-    /* Modales flotantes tipo iOS Sheet */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1027,7 +1006,6 @@
       margin-top: 6px;
     }
 
-    /* Notificación flotante tipo Dynamic Island */
     .toast {
       position: fixed;
       top: 16px;
@@ -1053,14 +1031,11 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Selector de mes estilo Apple */
     .month-switch {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 12px;
-      margin: 4px auto 12px;
-      transform: translateX(-185px);
       padding: 5px 8px;
       width: fit-content;
       background: var(--surface);
@@ -1106,7 +1081,6 @@
       transform: scale(0.9);
     }
 
-    /* Vista integrada de Tests y Simulacros (sin marco de ventana) */
     #view-tests {
       display: none;
       padding: 0;
@@ -1124,9 +1098,6 @@
       display: block;
     }
 
-    /* =========================================
-   MODO EDICIÓN DE ASIGNATURAS (ESTILO iOS)
-   ========================================= */
     .subjects-header {
       display: flex;
       justify-content: space-between;
@@ -1278,7 +1249,6 @@
       border-color: #1f8a3c;
     }
 
-    /* Desplegables estilo iOS para Ajustes */
     details.settings-group {
       background: var(--surface);
       border-radius: var(--radius);
@@ -1355,7 +1325,6 @@
     </div>
   </header>
 
-  <!-- VIEW: DAY -->
   <div id="view-day">
     <div class="day-nav">
       <button class="nav-btn" id="prevDayBtn" aria-label="Día anterior">‹</button>
@@ -1382,7 +1351,6 @@
     <main id="dayContent"></main>
   </div>
 
-  <!-- VIEW: SUBJECTS -->
   <div id="view-subjects" style="display:none; padding: 14px 16px;">
     <div class="subjects-header">
       <div class="section-label" style="margin-bottom:0; padding:0;">
@@ -1395,7 +1363,6 @@
     <div id="subjectsList"></div>
   </div>
 
-  <!-- VIEW: SKIPPED / UNSCHEDULED -->
   <div id="view-missed" style="display:none; padding: 14px 16px;">
     <div class="section-label">
       <span>Pendientes / Sin programar</span>
@@ -1408,11 +1375,9 @@
     <div id="missedList"></div>
   </div>
 
-  <!-- VIEW: AJUSTES -->
   <div id="view-data" style="display:none; padding: 14px 16px;">
     <div class="section-label"><span>Ajustes</span></div>
 
-    <!-- Cuenta de usuario (Supabase Auth + Nube) -->
     <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
         <span class="setting-row-label" id="authStatusLabel">👤 Sin iniciar sesión (solo local)</span>
@@ -1449,7 +1414,6 @@
       </p>
     </div>
 
-    <!-- Opción fija: Modo oscuro / claro -->
     <div class="setting-row">
       <span class="setting-row-label" id="themeLabel">☀️ Modo claro</span>
       <label class="ios-switch" aria-label="Cambiar entre modo claro y oscuro">
@@ -1458,7 +1422,6 @@
       </label>
     </div>
 
-    <!-- Desplegable 1: Calendarios -->
     <details class="settings-group" open>
       <summary>📅 Conectar Google Calendar (uno o varios)</summary>
       <div class="settings-body">
@@ -1490,7 +1453,6 @@
       </div>
     </details>
 
-    <!-- Desplegable 2: Exportar -->
     <details class="settings-group">
       <summary>📤 Exportar estado para otros chats</summary>
       <div class="settings-body">
@@ -1506,7 +1468,6 @@
       </div>
     </details>
 
-    <!-- Desplegable 3: Actualizar -->
     <details class="settings-group">
       <summary>📥 Actualizar plan (pegar nuevo DATA o tareas)</summary>
       <div class="settings-body">
@@ -1524,17 +1485,14 @@
       </div>
     </details>
 
-    <!-- Opción fija: Reiniciar todo -->
     <button class="btn-danger-full" id="resetAllHardBtn">🗑️ Reiniciar todo</button>
 
   </div>
 
-  <!-- VIEW: TESTS -->
   <div id="view-tests">
     <iframe id="testsFrame" src="Tests y simulacros.html" title="Tests y simulacros"></iframe>
   </div>
 
-  <!-- Bottom Nav -->
   <nav class="bottom-nav">
     <button class="tab-btn active" data-tab="day"><span class="ico">📅</span><span>Plan Día</span></button>
     <button class="tab-btn" data-tab="subjects"><span class="ico">📊</span><span>Asignaturas</span></button>
@@ -1544,7 +1502,6 @@
     <button class="tab-btn" data-tab="data"><span class="ico">⚙️</span><span>Configuración</span></button>
   </nav>
 
-  <!-- Modal: Add / Replan Task -->
   <div class="modal-backdrop" id="taskModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1580,7 +1537,6 @@
     </div>
   </div>
 
-  <!-- Modal: Add Subject -->
   <div class="modal-backdrop" id="subjectModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1665,10 +1621,9 @@
         "Formulario / tablas permitidas por el profesor",
         "Botella de agua y snack ligero"
       ],
-      calendars: [], // Aquí se guardan los calendarios conectados (nombre, url .ics, color, activo)
+      calendars: [],
       tasks: []
     };
-    // ============================================================================
 
     const STORAGE_KEY = "tecnun_exam_planner_26_27_v9";
     const TYPE_LABELS = {
@@ -2415,7 +2370,6 @@
         ["day", "subjects", "tests", "missed", "data"].forEach(v => {
           document.getElementById("view-" + v).style.display = v === tab ? "block" : "none";
         });
-        // Opcional: ocultar la cabecera superior cuando estás haciendo un test para tener más pantalla
         const header = document.querySelector("header");
         if (header) header.style.display = tab === "tests" ? "none" : "block";
         if (tab !== "tests") renderAll();
@@ -2477,7 +2431,6 @@
     function parseICSDate(val) {
       if (!val) return null;
       const clean = val.trim();
-      // Todo el día: YYYYMMDD
       if (/^\d{8}$/.test(clean)) {
         return {
           date: `${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}`,
@@ -2485,7 +2438,6 @@
           allDay: true
         };
       }
-      // Fecha y hora: YYYYMMDDTHHMMSS(Z)
       const m = clean.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);
       if (!m) return null;
       let dt;
@@ -2502,7 +2454,6 @@
     function parseICSDate(val) {
       if (!val) return null;
       const clean = val.trim();
-      // Todo el día: YYYYMMDD
       if (/^\d{8}$/.test(clean)) {
         return {
           date: `${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}`,
@@ -2511,7 +2462,6 @@
           jsDate: new Date(+clean.slice(0, 4), +clean.slice(4, 6) - 1, +clean.slice(6, 8))
         };
       }
-      // Fecha y hora: YYYYMMDDTHHMMSS(Z)
       const m = clean.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);
       if (!m) return null;
       const dt = m[7] === "Z"
@@ -2531,10 +2481,8 @@
       const blocks = unfolded.split("BEGIN:VEVENT").slice(1);
       const events = [];
 
-      // Rango máximo donde expandiremos eventos repetitivos (todo tu periodo + margen)
       const rangeStart = parseDate(state.config.periodStart || "2026-01-01");
       const rangeEnd = parseDate(state.config.periodEnd || "2027-12-31");
-      // Ampliamos 1 mes antes y 1 después para que no falte nada en el minimapa
       rangeStart.setDate(rangeStart.getDate() - 31);
       rangeEnd.setDate(rangeEnd.getDate() + 31);
 
@@ -2564,7 +2512,6 @@
           ? dtEnd.time
           : (dtStart.allDay ? state.config.sleepTime : fromMin(toMin(startStr) + 60));
 
-        // Fechas excluidas (EXDATE)
         const exdates = new Set();
         const exMatches = block.match(/^EXDATE(?:;[^:]*)?:(.*)$/gm) || [];
         exMatches.forEach(line => {
@@ -2577,7 +2524,6 @@
 
         const rrule = getField("RRULE");
         if (!rrule) {
-          // Evento simple (sin repetición)
           events.push({
             calendarId,
             date: dtStart.date,
@@ -2591,7 +2537,6 @@
           return;
         }
 
-        // Evento repetitivo (RRULE: DAILY / WEEKLY)
         const rule = {};
         rrule.split(";").forEach(kv => {
           const [k, v] = kv.split("=");
@@ -2610,7 +2555,6 @@
         let generated = 0;
         const cursor = new Date(dtStart.jsDate.getFullYear(), dtStart.jsDate.getMonth(), dtStart.jsDate.getDate());
 
-        // Avanzamos hasta no antes de rangeStart para no perder tiempo en años pasados
         while (cursor <= maxDate && generated < countLimit) {
           const iso = toISOFromJS(cursor);
           const inRange = cursor >= rangeStart;
@@ -2629,12 +2573,10 @@
               generated++;
             }
             cursor.setDate(cursor.getDate() + 1);
-            // Al volver al domingo, saltamos las semanas de intervalo si interval > 1
             if (interval > 1 && cursor.getDay() === 1) {
               cursor.setDate(cursor.getDate() + 7 * (interval - 1));
             }
           } else {
-            // Otros (MONTHLY/YEARLY): añadimos al menos la fecha base
             if (inRange && !exdates.has(dtStart.date)) {
               events.push({ calendarId, date: dtStart.date, start: startStr, end: endStr, title, location, travelBefore: 0, travelAfter: 0 });
             }
@@ -2691,7 +2633,6 @@
 
       if (!Array.isArray(state.examEvents)) state.examEvents = [];
 
-      // 1) Guardamos TODOS los exámenes (pasados y futuros) para el calendario/minimapa
       const bySubject = new Map();
 
       events.forEach(ev => {
@@ -2701,7 +2642,6 @@
         const cleanNorm = normText(cleanName);
         if (!cleanNorm) return;
 
-        // Evitar duplicados exactos (misma fecha + mismo título)
         const exists = state.examEvents.some(x =>
           x.date === ev.date &&
           x.time === (ev.start || "09:00") &&
@@ -2724,13 +2664,12 @@
         bySubject.get(cleanNorm).events.push(ev);
       });
 
-      // 2) En state.subjects metemos/actualizamos SOLO el próximo examen NO realizado (>= hoy)
       bySubject.forEach(({ name: cleanName, events: subjEvents }, cleanNorm) => {
         const upcoming = subjEvents
           .filter(e => e.date >= today)
           .sort((a, b) => a.date.localeCompare(b.date))[0];
 
-        if (!upcoming) return; // Si todos los exámenes de esta asignatura ya pasaron, no la creamos en Asignaturas
+        if (!upcoming) return;
 
         let subj = state.subjects.find(s =>
           normText(s.name) === cleanNorm ||
@@ -2819,7 +2758,6 @@
             continue;
           }
           const text = await resp.text();
-          // Verificamos que realmente sea un archivo .ics válido
           if (text && text.includes("BEGIN:VCALENDAR")) {
             return text;
           }
@@ -2865,7 +2803,6 @@
       renderConnectedCalendars();
     });
 
-    // En syncAllCalsBtn:
     document.getElementById("syncAllCalsBtn")?.addEventListener("click", async () => {
       ensureCalendarsArray();
       const urlCals = state.calendars.filter(c => c.source === "url" && c.url);
@@ -2925,7 +2862,6 @@
       if (toggle) toggle.checked = isDark;
       if (label) label.textContent = isDark ? "🌙 Modo oscuro" : "☀️ Modo claro";
 
-      // Sincronizar también con el iframe de Tests y simulacros
       const frame = document.getElementById("testsFrame");
       try {
         if (frame && frame.contentDocument) {
@@ -2943,12 +2879,10 @@
       applyTheme(nextTheme);
     });
 
-    // Re-aplicar tema cuando termine de cargar el iframe de Tests
     document.getElementById("testsFrame")?.addEventListener("load", () => {
       applyTheme(localStorage.getItem(THEME_KEY) || "light");
     });
 
-    // Botón rojo: reiniciar todo (planificador, asignaturas, calendarios y exámenes)
     document.getElementById("resetAllHardBtn")?.addEventListener("click", () => {
       if (!confirm("¿Seguro que quieres reiniciar TODO?\nSe borrarán tareas, asignaturas, calendarios conectados y exámenes detectados.")) return;
       localStorage.removeItem(STORAGE_KEY);
@@ -3027,13 +2961,11 @@
       if (status) status.textContent = "Sincronizando calendarios desde Google...";
 
       try {
-        // 1) Obtener la lista de todos tus calendarios
         const listResp = await fetch("https://www.googleapis.com/calendar/v3/users/me/calendarList", {
           headers: { Authorization: `Bearer ${gcalAccessToken}` }
         });
 
         if (listResp.status === 401) {
-          // El token ha caducado (dura ~1h): pedimos uno nuevo automáticamente
           localStorage.removeItem("gcal_access_token");
           gcalAccessToken = null;
           gcalTokenClient?.requestAccessToken({ prompt: "" });
@@ -3044,7 +2976,6 @@
         const listData = await listResp.json();
         const calendars = listData.items || [];
 
-        // Rango de eventos: 1 mes antes de periodStart hasta 1 mes después de periodEnd
         const rStart = parseDate(state.config.periodStart || "2026-01-01");
         const rEnd = parseDate(state.config.periodEnd || "2027-12-31");
         rStart.setDate(rStart.getDate() - 31);
@@ -3052,7 +2983,6 @@
         const timeMin = rStart.toISOString();
         const timeMax = rEnd.toISOString();
 
-        // Limpiamos los eventos previos que vinieran de la API de Google
         state.specificEvents = (state.specificEvents || []).filter(e => !String(e.calendarId || "").startsWith("gcal-"));
         state.examEvents = (state.examEvents || []).filter(e => !String(e.calendarId || "").startsWith("gcal-"));
         state.calendars = (state.calendars || []).filter(c => c.source !== "gcal");
@@ -3061,7 +2991,6 @@
         let totalExamsAdded = 0;
         let totalExamsUpdated = 0;
 
-        // 2) Para cada calendario, pedimos sus eventos con singleEvents=true (¡Google ya expande las repeticiones!)
         for (const cal of calendars) {
           const calId = "gcal-" + cal.id;
           const calName = cal.summaryOverride || cal.summary || "Calendario";
@@ -3107,7 +3036,6 @@
           state.specificEvents.push(...parsedEvents);
           totalEvents += parsedEvents.length;
 
-          // 3) Reutilizamos tu detector de Finales y Recus automáticamente
           if (typeof detectExamsFromEvents === "function") {
             const ex = detectExamsFromEvents(parsedEvents, calName);
             totalExamsAdded += ex.added;
@@ -3138,7 +3066,7 @@
 
     initGoogleCalendarOAuth();
     const SUPABASE_URL = "https://kamdgpsxeabtobiofjee.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_GGFu50U8De18dU9LG2idpw_ZjW95-mP"; // <-- pega aquí tu sb_publishable_...
+    const SUPABASE_KEY = "sb_publishable_GGFu50U8De18dU9LG2idpw_ZjW95-mP";
 
     const sb = (typeof supabase !== "undefined")
       ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -3167,7 +3095,6 @@
       }
     }
 
-    // Descargar los datos del usuario desde Supabase
     async function loadFromCloud() {
       if (!sb || !currentUser) return;
       const syncText = document.getElementById("cloudSyncText");
@@ -3196,12 +3123,10 @@
         if (syncText) syncText.textContent = `☁️ Actualizado ${new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
         showToast("Datos cargados desde tu cuenta");
       } else {
-        // Primera vez: subimos lo que tenga actualmente en local
         await pushToCloud();
       }
     }
 
-    // Subir los datos del usuario a Supabase (con debounce de 1 segundo)
     async function pushToCloud() {
       if (!sb || !currentUser) return;
       const syncText = document.getElementById("cloudSyncText");
@@ -3235,7 +3160,6 @@
       cloudSaveTimer = setTimeout(pushToCloud, 1000);
     }
 
-    // Envolver saveState() existente para que también guarde en Supabase automáticamente
     if (typeof saveState === "function") {
       const _origSaveState = saveState;
       saveState = function (msg) {
@@ -3244,7 +3168,6 @@
       };
     }
 
-    // Botón: Iniciar sesión
     document.getElementById("authLoginBtn")?.addEventListener("click", async () => {
       const email = document.getElementById("authEmail")?.value.trim();
       const password = document.getElementById("authPassword")?.value;
@@ -3259,7 +3182,6 @@
       await loadFromCloud();
     });
 
-    // Botón: Crear cuenta
     document.getElementById("authSignupBtn")?.addEventListener("click", async () => {
       const email = document.getElementById("authEmail")?.value.trim();
       const password = document.getElementById("authPassword")?.value;
@@ -3282,19 +3204,16 @@
       }
     });
 
-    // Botón: Cerrar sesión
     document.getElementById("authLogoutBtn")?.addEventListener("click", async () => {
       await sb.auth.signOut();
       updateAuthUI(null);
       showToast("Sesión cerrada");
     });
 
-    // Botón: Recargar desde la nube manualmente
     document.getElementById("forceCloudPullBtn")?.addEventListener("click", () => {
       loadFromCloud();
     });
 
-    // Comprobar si ya hay sesión iniciada al abrir la página
     (async () => {
       if (!sb) return;
       const { data: { session } } = await sb.auth.getSession();
