@@ -1,4 +1,4 @@
-const CACHE_NAME = "dailyplanner-v1";
+const CACHE_NAME = "dailyplanner-v1.0.0.2";
 const ASSETS = [
   "./",
   "./index.html",
